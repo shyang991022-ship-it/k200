@@ -389,5 +389,6 @@ $('settingsTop').addEventListener('click',()=>$('settings').scrollIntoView({beha
 $('uploadCsv').addEventListener('click',()=>$('csvFile').click());$('csvFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{state.daily=parseCSV(await file.text());state.dailySource='csv';renderFactors();toast('CSV '+state.daily.length+'행을 불러왔어.');}catch(err){toast('CSV 오류: '+err.message)}finally{e.target.value='';}});
 $('downloadTemplate').addEventListener('click',()=>blobDownload('k200_daily_template.csv','date,kospi200,ndx,sox,us30y,wti\n', 'text/csv;charset=utf-8'));
 </script>
+<script src="./regime.js"></script>
 </body>
 </html>
