@@ -2,360 +2,284 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08121f">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080f1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="K200 Pulse">
-<meta name="description" content="KOSPI200 현물·선물·옵션 모니터. 읽기 전용.">
-
-
-
+<meta name="description" content="KOSPI·선물·미국 시장 시세, 4팩터 60일 롤링 상관계수와 8주 변화 차트, 옵션 풋콜비율. 조회 전용.">
+<title>K200 Pulse · Correlation Trends</title>
 <style>
-:root{color-scheme:dark;--bg:#08121f;--surface:#111e2c;--surface2:#182a3a;--line:#26384b;--text:#ebf2f8;--muted:#889db0;--mint:#69dfba;--gold:#eebf72;--red:#f28d9e;--cyan:#6caefa}*{box-sizing:border-box}html{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',system-ui,sans-serif;background:var(--bg);-webkit-text-size-adjust:100%}body{margin:0;color:var(--text);background:radial-gradient(ellipse at 95% -10%,#153048 0,transparent 45%),var(--bg);min-height:100dvh}button,input{font:inherit}button{cursor:pointer}input{min-width:0}button:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}.app-shell{max-width:640px;min-height:100dvh;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(95px + env(safe-area-inset-bottom))}.app-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:4px 0 18px}.brand-row{display:flex;align-items:center;gap:12px}.mark{display:flex;width:46px;height:46px;justify-content:center;align-items:center;border:1px solid #2b5660;border-radius:15px;background:linear-gradient(145deg,#183c4b,#102132)}.mark svg{width:29px}.eyebrow{font-size:9px;letter-spacing:2px;color:#8195a9;font-weight:800}h1{font-size:23px;letter-spacing:-.9px;line-height:1.18;margin:4px 0 0}h1 span{color:var(--mint)}.icon-btn{width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:#142335;color:#b4c7d5;display:grid;place-items:center}.icon-btn svg{width:22px}.connection-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:39px;border:1px solid #25414e;background:#10242e;border-radius:12px;padding:10px 12px;font-size:12px}.status-combo{display:flex;align-items:center;gap:7px;min-width:0}.status-combo span{white-space:nowrap}.status-dot{height:8px;width:8px;border-radius:999px;background:var(--gold);box-shadow:0 0 0 3px #eebf721a;flex-shrink:0}.status-dot.ok{background:var(--mint);box-shadow:0 0 0 3px #69dfba1c}.status-dot.err{background:var(--red);box-shadow:0 0 0 3px #f28d9e20}.splitter,.timestamp{color:#7792a3}.timestamp{font-size:11px;white-space:nowrap}.view{display:none}.view.active{display:block}.section-heading{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:28px 0 13px}.section-heading.compact{margin-top:29px}.mini-heading{color:#7d9aaf;font-size:10px;font-weight:750;letter-spacing:1.8px}.section-heading h2{margin:5px 0 0;font-size:22px;line-height:1.2;letter-spacing:-.75px}.readonly-tag{font-size:11px;color:#9daebe;background:#182939;border:1px solid #29404d;padding:5px 8px;border-radius:30px}.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.market-card{min-width:0;background:linear-gradient(155deg,#19293a,#121f2e);border:1px solid #294058;border-radius:17px;padding:16px 14px}.market-card.primary{min-height:150px}.market-card.minor{min-height:115px;background:#111f2d}.card-top{display:flex;justify-content:space-between;align-items:center;gap:4px;color:#adc0cd;font-size:11px;font-weight:650}.ring-icon{height:25px;width:25px;display:grid;place-items:center;border-radius:9px;color:var(--mint);background:#244a47;font-size:12px}.ring-icon.alt{color:#83bafe;background:#233c5b}.main-value{margin-top:22px;font-size:clamp(24px,6.7vw,35px);font-weight:730;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;line-height:1.1}.sub-value{margin-top:8px;font-size:11px;font-variant-numeric:tabular-nums}.muted{color:#8398aa}.up{color:var(--mint)}.down{color:var(--red)}.mid-value{font-size:26px;margin-top:18px;letter-spacing:-.7px;font-variant-numeric:tabular-nums;font-weight:690}.hint{color:#657f94;font-size:10px;margin-top:8px}.basis-row{border:1px solid #284353;background:linear-gradient(90deg,#12313c,#132433);margin-top:10px;padding:14px 16px;border-radius:14px;display:flex;justify-content:space-between;gap:12px;align-items:center}.small-label{font-size:11px;color:#9cb1c0}.basis-value{font-variant-numeric:tabular-nums;font-size:21px;margin-top:5px;font-weight:730}.basis-copy{font-size:10px;color:#8198aa;text-align:right;max-width:112px;line-height:1.5}.segmented{display:flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:#101e2c;gap:2px;flex-shrink:0}.segmented button{border:0;background:transparent;color:#8fa7b9;border-radius:7px;min-width:44px;padding:7px 8px;font-size:11px;font-weight:700}.segmented button.active{color:#dbf5eb;background:#244e52}.coefficient-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric-card{border:1px solid #2c4156;background:#142438;border-radius:18px;padding:18px 15px;min-height:143px}.metric-name{font-size:12px;color:#c4d2dc;font-weight:650}.metric-name span{color:var(--mint);font-weight:800}.metric-number{margin:16px 0 6px;color:#e9faf6;font-size:clamp(28px,7vw,39px);font-weight:790;letter-spacing:-1.4px;line-height:1;font-variant-numeric:tabular-nums}.metric-foot{font-size:10px;color:#859bad}.metric-state{display:flex;justify-content:space-between;align-items:center;padding:12px 3px 0;font-size:11px;color:#a4b4c3}.metric-state .left{display:flex;gap:7px;align-items:center}.stat-dot{display:inline-block;height:7px;width:7px;border-radius:100%;background:var(--gold)}.stat-dot.ok{background:var(--mint)}.stat-dot.err{background:var(--red)}.chart-card{background:#111f2d;border:1px solid var(--line);padding:17px 14px;border-radius:18px;margin-top:23px}.chart-head{display:flex;align-items:center;justify-content:space-between}.chart-head h3{font-size:17px;margin:5px 0 0}.chart-container{width:100%;height:165px;margin-top:16px}.chart-container svg{display:block;width:100%;height:100%}.chart-axis{display:flex;justify-content:space-between;font-size:10px;color:#7991a8;margin:2px 2px 0}.footnote{font-size:11px;line-height:1.65;color:#7d92a7;margin:16px 0 20px}.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);height:calc(65px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);width:100%;max-width:640px;display:grid;grid-template-columns:repeat(3,1fr);background:#0d1a28f2;border-top:1px solid #2b4050;backdrop-filter:blur(16px);z-index:10}.bottom-nav button{background:none;border:0;color:#8196aa;display:flex;flex-direction:column;gap:4px;justify-content:center;align-items:center;font-size:10px;font-weight:650}.bottom-nav button.active{color:var(--mint)}.bottom-nav svg{width:21px;height:21px}.insight-card{border:1px solid var(--line);border-radius:17px;background:#142233;padding:18px;margin:13px 0}.model-label{font-size:12px;color:#9ab1bf;font-weight:650}.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px}.insight-grid>div{display:flex;flex-direction:column;gap:6px}.insight-grid span{font-size:11px;color:#7f99aa}.insight-grid strong{font-size:28px;color:#e6f8f2;letter-spacing:-1px;font-variant-numeric:tabular-nums}.under-info{font-size:11px;color:#8fa7b8;border-top:1px solid var(--line);padding-top:12px;margin-top:15px}.explanation{padding:18px;border:1px solid var(--line);border-radius:16px;background:#111e2d;margin:14px 0}.explanation h3{font-size:14px;margin:0 0 10px}.explanation p{font-size:12px;line-height:1.7;color:#a2b4c4;margin:7px 0;word-break:keep-all}.settings-card{margin-top:14px;border:1px solid var(--line);border-radius:17px;background:#132233;padding:18px}.settings-title{font-size:14px;font-weight:720;margin-bottom:13px}.mode-picker{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mode-picker button{min-width:0;padding:13px 10px;background:#192b3c;color:#c0d1de;border:1px solid #355066;border-radius:12px;font-size:13px;font-weight:680;text-align:left}.mode-picker button span{font-size:10px;color:#879cad;font-weight:450;display:block;margin-top:5px}.mode-picker button.active{border-color:#4aa894;background:#1b4545;color:#bffde8}.mode-picker button.active span{color:#80d0bb}.settings-help{font-size:11px;color:#95aabc;line-height:1.65;margin:12px 0 0;word-break:keep-all}label{display:block;color:#a9bdcc;font-size:11px;margin-bottom:8px}input{width:100%;border:1px solid #3b5366;background:#0d1a28;color:#f0f5fb;padding:12px;border-radius:10px;font-size:14px}input::placeholder{color:#5f788c}.settings-actions{display:flex;gap:8px;margin-top:10px}.settings-actions button{min-width:0;white-space:nowrap;padding:11px 13px;border-radius:10px;font-size:12px;font-weight:720}.primary-button{background:#3aba9b;border:1px solid #3aba9b;color:#042922;flex:1}.secondary-button{background:#1b3144;border:1px solid #335368;color:#c3dce9}.settings-actions input{flex:1;width:auto}.version-line{text-align:center;color:#687f91;font-size:10px;margin-top:25px}@media(min-width:600px){.app-shell{padding-left:24px;padding-right:24px}.market-card{padding:20px}.main-value{font-size:37px}}
+:root {color-scheme:dark;--bg:#080f1d;--card:#111e2e;--card2:#142335;--stroke:#27364a;--fg:#eef4fb;--muted:#889bae;--teal:#65d8b9;--red:#f18b9d;--blue:#8eb5f5;--amber:#e9c587;--purple:#b2a6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse 85% 280px at 50% -100px,#24445470,transparent),var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:14px;-webkit-text-size-adjust:100%}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:3px}.app{max-width:720px;min-height:100dvh;margin:auto;padding:calc(env(safe-area-inset-top) + 17px) 16px calc(env(safe-area-inset-bottom) + 98px)}.top{display:flex;justify-content:space-between;align-items:center;padding:0 1px 20px}.brand{display:flex;align-items:center;gap:10px}.logo{width:41px;height:41px;background:linear-gradient(145deg,#1d4750,#12243b);border:1px solid #286366;border-radius:13px;display:grid;place-items:center;color:var(--teal)}.logo svg{width:25px;height:25px}.eyebrow{letter-spacing:1.6px;font-size:9px;font-weight:800;color:#7295a5}.brand-name{font-size:22px;font-weight:800;letter-spacing:-.8px;margin-top:1px}.brand-name span{color:var(--teal)}.header-actions{display:flex;gap:8px}.iconbtn{width:39px;height:39px;border-radius:12px;border:1px solid var(--stroke);background:#152234;color:#c9d9e6;display:grid;place-items:center}.iconbtn svg{width:19px;height:19px}.banner{padding:10px 12px;border:1px solid #5b4f31;border-radius:11px;background:#30291c;color:#efd7a2;font-size:11px;line-height:1.55;display:flex;gap:9px;align-items:flex-start}.banner strong{font-size:11px;letter-spacing:.6px}.banner.is-live{border-color:#31544e;background:#112b2c;color:#aae9d9}.subtitle{font-size:11px;color:#8196a9;margin:8px 1px 0;line-height:1.55}.section-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-end;margin:27px 1px 12px}.label{font-size:10px;letter-spacing:1.5px;color:#7d98aa;font-weight:800}.section-head h2{font-size:21px;letter-spacing:-.7px;margin:5px 0 0}.subtag{background:#15293c;color:#a9bdca;padding:6px 8px;border:1px solid #2b4658;border-radius:8px;font-size:10px;white-space:nowrap}.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.quote{position:relative;min-width:0;display:block;text-align:left;border:1px solid #283e52;background:linear-gradient(155deg,#172a3b,#101c2a);border-radius:17px;padding:13px 12px 14px;color:var(--fg);transition:transform .12s,border-color .12s}.quote:active{transform:scale(.985);border-color:#468b8b}.quote.featured{border-color:#355b68;background:linear-gradient(145deg,#193746,#101e2c)}.quote-head{display:flex;justify-content:space-between;align-items:start;min-height:27px;gap:4px}.quote-name{font-size:12px;color:#b4c8d6;font-weight:700;line-height:1.35}.status{border-radius:5px;padding:3px 5px;white-space:nowrap;font-size:9px;line-height:1.25;font-weight:720;color:#bbc6d0;background:#253548}.status.live{background:#163f37;color:#7eecd1}.status.prior{background:#22374e;color:#a7c8f7}.status.late{background:#423222;color:#f3d093}.status.demo{background:#3e3028;color:#f5cf9b}.quote-value{font-variant-numeric:tabular-nums;font-size:clamp(20px,5.6vw,31px);letter-spacing:-1px;font-weight:750;line-height:1.2;margin-top:13px;min-height:38px}.quote-value small{font-size:12px;color:#95aabe;letter-spacing:0}.quote-change{font-variant-numeric:tabular-nums;font-weight:750;font-size:13px;margin-top:4px;min-height:19px}.up{color:var(--teal)}.down{color:var(--red)}.flat{color:#acbfce}.quote-time{color:#718c9e;font-size:10px;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.quote-foot{display:flex;justify-content:space-between;align-items:center;gap:5px}.quote-foot svg{width:14px;height:14px;color:#678ca3;flex:0 0 auto}.note{color:#8299ac;font-size:11px;line-height:1.7;margin:12px 2px 0}.basis{border:1px solid #2b4c54;background:linear-gradient(90deg,#143039,#112336);padding:12px 14px;border-radius:12px;margin-top:11px;display:flex;align-items:center;justify-content:space-between;gap:12px}.basis-title{color:#aec7d2;font-size:11px}.basis-number{color:var(--teal);font-weight:760;font-size:19px;font-variant-numeric:tabular-nums}.basis-note{color:#829eac;font-size:10px;text-align:right;line-height:1.5}.panel{background:#101e2e;border:1px solid var(--stroke);border-radius:17px;padding:13px 13px 10px}.factor-intro{font-size:11px;color:#9caebc;line-height:1.6;margin:0 0 12px}.factor-head,.factor-row{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.65fr) minmax(0,.75fr);align-items:center;gap:6px}.factor-head{border-bottom:1px solid #2b3c4e;padding:8px 6px;color:#859eb1;font-size:10px;text-align:right}.factor-head span:first-child{text-align:left}.factor-row{padding:15px 6px;border-bottom:1px solid #203246}.factor-row:last-child{border-bottom:0}.factor-title{font-size:12px;font-weight:720}.factor-unit{font-size:10px;color:#7893a5;line-height:1.45;margin-top:5px}.factor-number{text-align:right;white-space:nowrap;font-size:17px;font-weight:780;font-variant-numeric:tabular-nums}.factor-number.beta{font-size:15px}.factor-number.na{color:#678192}.factor-source{font-size:10px;margin:10px 3px 1px;color:#8aa5b6;line-height:1.65}.option-block{padding:16px 15px;border:1px solid var(--stroke);background:linear-gradient(145deg,#172539,#111d2c);border-radius:17px}.option-legend{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:13px;font-weight:780}.call{color:#82badf}.put{color:#ed9bb2}.pcr-line{height:13px;border-radius:99px;overflow:hidden;display:flex;background:#26384a;margin:13px 0 8px}.pcr-call{background:linear-gradient(90deg,#518fc3,#83b7ee);width:50%}.pcr-put{background:linear-gradient(90deg,#d37a9a,#f2a3b1);width:50%}.pcr-detail{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}.pcr-mini{background:#0d1a2a;border:1px solid #294053;border-radius:11px;padding:12px}.pcr-mini span{color:#91a6b9;font-size:10px;display:block;margin-bottom:6px}.pcr-mini strong{font-size:23px;font-variant-numeric:tabular-nums}.pcr-mini small{font-size:10px;color:#91a6b9;margin-top:4px;display:block}.pcr-summary{padding-top:8px;border-top:1px solid #2d4253;color:#a4b7c5;line-height:1.7;font-size:11px}.options-unknown{color:#9aabba;font-size:13px;padding:13px 0}.section-caption{color:#748c9f;font-size:10px;line-height:1.7;margin:10px 2px}.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{background:#204450;border:1px solid #38666b;border-radius:9px;color:#b8f8e3;font-size:12px;padding:10px 12px;font-weight:720}.btn.secondary{background:#1c2b3b;border-color:#364c60;color:#c9d9e5}.config{margin-top:32px;border:1px solid #324459;background:#101d2b;border-radius:16px;padding:15px}.config h2{margin:0 0 7px;font-size:16px}.config small{color:#8ca4b7;line-height:1.7;display:block;margin-bottom:12px}.field-label{display:block;font-size:11px;color:#a3b9c9;margin:13px 0 6px}.field{width:100%;padding:12px;background:#0b1726;border:1px solid #385064;border-radius:10px;color:#ebf3fa;font-size:13px}.field::placeholder{color:#617b90}.muted{color:var(--muted)}.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:0;background:#0d1826eb;backdrop-filter:blur(20px);border-top:1px solid #294052;z-index:10;max-width:720px;width:100%;padding:5px 6px env(safe-area-inset-bottom);height:calc(61px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr)}.bottom button{border:0;background:transparent;color:#88a1b2;font-size:10px;font-weight:700;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center}.bottom button.active{color:var(--teal)}.bottom svg{width:20px;height:20px}.detail-cover{position:fixed;inset:0;background:#020712ba;z-index:40;display:none;align-items:flex-end;justify-content:center}.detail-cover.open{display:flex}.sheet{width:100%;max-width:720px;max-height:94dvh;overflow:auto;background:#111e2d;border-radius:23px 23px 0 0;border:1px solid #39516a;border-bottom:none;padding:20px 16px calc(27px + env(safe-area-inset-bottom));box-shadow:0 -20px 70px #0009}.sheet-handle{width:40px;height:4px;border-radius:10px;background:#40596c;margin:0 auto 18px}.sheet-header{display:flex;align-items:flex-start;justify-content:space-between}.sheet-title{font-size:18px;font-weight:800}.sheet-sub{font-size:11px;color:#819aaf;margin-top:6px}.sheet-price{font-size:29px;font-weight:780;font-variant-numeric:tabular-nums;margin-top:13px}.sheet-chart{width:100%;height:206px;margin-top:15px;background:#0e1a29;border:1px solid #263b4d;border-radius:13px;padding:8px 8px}.sheet-chart svg{height:100%;width:100%}.chart-control{display:flex;gap:5px;margin:13px 0 15px}.chart-control button{border:1px solid #31475c;background:#172b3c;color:#97aec0;border-radius:7px;flex:1;padding:9px 3px;font-size:11px}.chart-control button.selected{color:#c4f7e4;background:#1f4a46;border-color:#367c71}.detail-timestamp{color:#829caf;font-size:10px;line-height:1.6;margin-top:5px}.flow-title{font-size:14px;font-weight:750;margin:17px 0 11px}.flowrow{display:grid;grid-template-columns:54px 1fr 94px;gap:9px;align-items:center;margin:12px 0;font-size:12px}.flowtrack{height:8px;border-radius:99px;background:#1d3040;overflow:hidden;display:flex;justify-content:center;position:relative}.flowfill{height:100%;position:absolute;left:50%;background:#59d3b5;border-radius:99px}.flowfill.neg{background:#eb8b9e}.flowval{text-align:right;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}.flowfoot{color:#8299ab;font-size:11px;line-height:1.7;margin-top:15px}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}#detailClose{background:#1a2c3c;border:1px solid #385065;color:#cfdee9;border-radius:9px;width:37px;height:37px}.toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#273d4b;border:1px solid #466476;padding:10px 14px;border-radius:10px;color:#e7f1f7;font-size:12px;z-index:70;display:none;min-width:200px;text-align:center;box-shadow:0 10px 25px #0007}.toast.show{display:block}@media(min-width:600px){.app{padding-left:23px;padding-right:23px}.quote{padding:19px 17px}.quote-value{font-size:34px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-
-/* Four-factor daily correlation section */
-.factor-card{background:#132234;border:1px solid #30465c;border-radius:18px;padding:15px 13px;margin-top:11px}
-.factor-intro{font-size:11px;color:#a2b8c9;line-height:1.7;margin-bottom:11px}
-.factor-header,.factor-row{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,.67fr) minmax(0,.9fr);gap:6px;align-items:center}
-.factor-header{font-size:10px;color:#7692a8;text-align:right;padding:8px 4px;border-bottom:1px solid #2b4051}
-.factor-header span:first-child{text-align:left}
-.factor-row{padding:13px 4px;border-bottom:1px solid #25394c;font-variant-numeric:tabular-nums}
-.factor-row:last-child{border-bottom:0}
-.factor-label{font-size:12px;font-weight:700;color:#e0edf6;line-height:1.4}
-.factor-label small{display:block;font-size:10px;font-weight:450;color:#8ba3b6;margin-top:3px}
-.factor-stat{text-align:right;font-size:17px;letter-spacing:-.4px;font-weight:730}
-.factor-stat.neg{color:#f29aa6}.factor-stat.pos{color:#76e1bd}
-.factor-stat.none{color:#8296a6}.factor-stat.beta{font-size:15px}
-.factor-note{font-size:10px;line-height:1.7;color:#89a0b3;margin-top:12px}
-.factor-window button{min-width:36px;padding:7px 6px}
-.factor-status{margin-top:10px;font-size:10px;color:#92a5b7}
-
+/* v0.7 · rolling relationship monitor */
+.factor-head,.factor-row{grid-template-columns:minmax(0,1.5fr) minmax(0,.63fr) minmax(0,.8fr) minmax(0,.67fr);gap:5px}
+.factor-head{padding:9px 3px;font-size:9px}.factor-row{width:100%;padding:13px 4px;text-align:left;color:var(--fg);background:transparent;border:0;border-bottom:1px solid #203246;cursor:pointer;border-radius:0}
+.factor-row:hover,.factor-row:focus-visible{background:#172b3b}.factor-row.selected{background:#172e39;border-radius:9px;border-bottom-color:#355a63}
+.factor-title{font-size:11.5px}.factor-unit{font-size:9px}.factor-number{font-size:15px}.factor-number.beta{font-size:13px}
+.factor-number.delta{font-size:13px}.factor-move{font-size:9px;margin-top:5px;color:#9badba;font-weight:650;text-align:right}.factor-row .factor-title:after{content:' ›';color:#718a9a;font-size:15px}
+.trend-shell{border:1px solid #2a3e51;border-radius:13px;background:#0b1928;padding:13px 10px 10px;margin-top:16px}
+.trend-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:9px}
+.trend-top strong{font-size:13px}.trend-top small{color:#8da5b5;font-size:10px;text-align:right}
+.trend-legends{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 2px}
+.trend-legend{border:1px solid #304456;border-radius:18px;padding:6px 9px;display:inline-flex;align-items:center;gap:6px;font-size:10px;color:#b3c7d5;background:#13273a}
+.trend-legend.active{border-color:#548d8c;background:#18403e;color:#e5fff7}.legend-dot{width:8px;height:8px;border-radius:3px;display:inline-block;flex:none}
+.trend-canvas{width:100%;height:224px;display:block}.trend-canvas svg{display:block;width:100%;height:100%}
+.trend-hint{font-size:10px;color:#8a9faf;line-height:1.55;margin:8px 2px 0}
+.factor-detail{margin-top:13px;border:1px solid #2e4b58;border-radius:12px;background:#111f30;padding:13px}
+.factor-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px}
+.factor-detail-title{font-size:13px;font-weight:800}.factor-detail-close{border:1px solid #345364;border-radius:8px;background:#1c2f41;color:#c2dae6;padding:7px 10px;font-size:11px}
+.factor-detail-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+.factor-detail-stat>div{background:#0b1928;border:1px solid #2a4053;border-radius:9px;padding:9px 7px}
+.factor-detail-stat small{display:block;font-size:9px;color:#8da5b7;margin-bottom:5px}.factor-detail-stat b{font-size:15px;font-variant-numeric:tabular-nums}
+.mini-chart-title{color:#b8cbd8;font-size:11px;margin:12px 0 4px;font-weight:730}
+.mini-chart{height:168px;background:#0b1928;border-radius:9px;padding:4px 2px}
+.mini-chart svg{width:100%;height:100%;display:block}
+@media(max-width:365px){.factor-head,.factor-row{grid-template-columns:minmax(0,1.34fr) minmax(0,.62fr) minmax(0,.73fr) minmax(0,.68fr);gap:3px}.factor-number{font-size:13px}.factor-number.delta{font-size:12px}.factor-number.beta{font-size:12px}.factor-head{font-size:8px}}
 </style>
-<title>K200 Pulse v0.2 — 4팩터 분석</title>
 </head>
 <body>
-<div id="app" class="app-shell">
- <header class="app-head">
-  <div class="brand-row"><span class="mark"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M3 21l6-4 5 3 5-12 6 3" stroke="#57DFBC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-   <div><div class="eyebrow">KOSPI200 MONITOR</div><h1>K200 <span>Pulse</span></h1></div></div>
-  <button id="headSettings" class="icon-btn" aria-label="설정 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.05.05-1.9 1.9-.05-.05a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.05 1.57V20.5h-2.7V20a1.7 1.7 0 0 0-1.05-1.57 1.7 1.7 0 0 0-1.87.34l-.05.05-1.9-1.9.05-.05A1.7 1.7 0 0 0 7.74 15a1.7 1.7 0 0 0-1.57-1.05H5.5v-2.7h.67a1.7 1.7 0 0 0 1.57-1.05 1.7 1.7 0 0 0-.34-1.87l-.05-.05 1.9-1.9.05.05A1.7 1.7 0 0 0 11.17 6.77 1.7 1.7 0 0 0 12.22 5.2V4.5h2.7v.7a1.7 1.7 0 0 0 1.05 1.57 1.7 1.7 0 0 0 1.87-.34l.05-.05 1.9 1.9-.05.05A1.7 1.7 0 0 0 19.4 10.2a1.7 1.7 0 0 0 1.57 1.05h.53v2.7h-.53A1.7 1.7 0 0 0 19.4 15z" transform="translate(-1.5 -1) scale(.99)"/></svg></button>
- </header>
- <div class="connection-strip" aria-live="polite">
-  <div class="status-combo"><span id="liveDot" class="status-dot"></span><span id="sourceLabel">모의 데이터</span><span class="splitter">·</span><span id="subStatus">시뮬레이션</span></div>
-  <span id="timestamp" class="timestamp">—</span>
- </div>
- <main>
-  <section id="view-dashboard" class="view active" aria-label="대시보드">
-   <div class="section-heading"><div><div class="mini-heading">MARKET OVERVIEW</div><h2>지수 현황</h2></div><span class="readonly-tag">조회 전용</span></div>
-   <div class="market-grid">
-    <article class="market-card primary"><div class="card-top"><span>현물 · KOSPI200</span><span class="ring-icon">S</span></div><div id="spotValue" class="main-value">—</div><div id="spotMove" class="sub-value muted">연결 대기</div></article>
-    <article class="market-card primary"><div class="card-top"><span>선물 · 최근월물</span><span class="ring-icon alt">F</span></div><div id="futureValue" class="main-value">—</div><div id="futureMove" class="sub-value muted">연결 대기</div></article>
-    <article class="market-card minor"><div class="card-top">콜옵션 · 선택 계약</div><div id="callValue" class="mid-value">—</div><div class="hint">현재가</div></article>
-    <article class="market-card minor"><div class="card-top">풋옵션 · 선택 계약</div><div id="putValue" class="mid-value">—</div><div class="hint">현재가</div></article>
-   </div>
-   <div class="basis-row"><div><div class="small-label">선물 − 현물 · 베이시스</div><div id="basisValue" class="basis-value">—</div></div><div class="basis-copy" id="basisDescription">동일 시각 기준 가격 차이</div></div>
-   <div class="section-heading compact"><div><div class="mini-heading">STATISTICAL RELATIONSHIP</div><h2>동행 분석</h2></div><div class="segmented" role="tablist" aria-label="통계 계산 간격"><button id="interval1s" class="active" data-interval="1s" role="tab" aria-selected="true">1초</button><button id="interval1m" data-interval="1m" role="tab" aria-selected="false">1분</button></div></div>
-   <div class="coefficient-grid"><article class="metric-card"><div class="metric-name">상관계수 <span>r</span></div><div id="corrValue" class="metric-number">—</div><div class="metric-foot">수익률 간 선형 상관</div></article><article class="metric-card"><div class="metric-name">베타 <span>β</span></div><div id="betaValue" class="metric-number">—</div><div class="metric-foot">현물 대비 선물 민감도</div></article></div>
-   <div class="metric-state"><div class="left"><span id="statDot" class="stat-dot"></span><span id="statStatus">데이터 확인 중</span></div><span id="validPairs">표본 —</span></div>
-
-   <div class="section-heading compact"><div><div class="mini-heading">MACRO FACTOR MATRIX</div><h2>4개 팩터 상관분석</h2></div><div class="segmented factor-window" role="tablist" aria-label="일간 분석 구간"><button data-window="20" role="tab" aria-selected="false">20일</button><button data-window="60" role="tab" aria-selected="true" class="active">60일</button><button data-window="120" role="tab" aria-selected="false">120일</button></div></div>
-   <div class="factor-card"><div class="factor-intro">비교 기준: <strong>KOSPI200 현물 일간 수익률</strong><br>금리는 국고채 3년물 수익률 <strong>전일 대비 변화(bp)</strong>를 사용해.</div>
-     <div class="factor-header"><span>비교 팩터</span><span>상관계수 r</span><span>베타 β</span></div>
-     <div id="factorRows" aria-live="polite"></div>
-     <div id="factorStatus" class="factor-status">데이터 준비 중</div>
-     <div class="factor-note">β는 <strong>KOSPI200 변동률을 결과변수</strong>로 둔 단순 회귀계수야. 금리는 1bp 움직일 때 KOSPI200 변화(%p), 나머지는 팩터가 1% 움직일 때 KOSPI200 변화(%)를 뜻해. 실제 데이터가 연결되기 전 수치는 전부 모의 값이야.</div>
-   </div>
-   <div class="chart-card"><div class="chart-head"><div><div class="mini-heading">PRICE TREND</div><h3>가격 추이</h3></div><div class="segmented" role="tablist" aria-label="추이 종목"><button class="active" data-series="spot" role="tab" aria-selected="true">현물</button><button data-series="future" role="tab" aria-selected="false">선물</button></div></div>
-    <div class="chart-container"><svg id="priceChart" viewBox="0 0 360 150" role="img" aria-label="선택한 가격 시계열 그래프" preserveAspectRatio="none"><text x="180" y="80" fill="#8597AD" text-anchor="middle">데이터 준비 중</text></svg></div><div class="chart-axis"><span id="chartStart">—</span><span id="chartEnd">—</span></div></div>
-   <p class="footnote">상관계수와 베타는 관측된 통계량이며 미래 수익을 예측하거나 매수·매도 신호를 의미하지 않습니다. 1초 값은 비동기 체결과 미시구조 잡음에 민감합니다.</p>
-  </section>
-  <section id="view-statistics" class="view" aria-label="통계 상세">
-   <div class="section-heading"><div><div class="mini-heading">MODEL DIAGNOSTICS</div><h2>통계 상세</h2></div></div>
-   <div class="insight-card"><div class="model-label">1초 수익률 · 최대 300쌍</div><div class="insight-grid"><div><span>상관계수</span><strong id="detail1sR">—</strong></div><div><span>베타</span><strong id="detail1sB">—</strong></div></div><div class="under-info" id="detail1sStatus">데이터 대기</div></div>
-   <div class="insight-card"><div class="model-label">1분 수익률 · 최대 60쌍</div><div class="insight-grid"><div><span>상관계수</span><strong id="detail1mR">—</strong></div><div><span>베타</span><strong id="detail1mB">—</strong></div></div><div class="under-info" id="detail1mStatus">데이터 대기</div></div>
-   <div class="explanation"><h3>계산 정의</h3><p><strong>r</strong> = Corr(현물 수익률, 선물 수익률)</p><p><strong>β</strong> = Cov(선물 수익률, 현물 수익률) ÷ Var(현물 수익률)</p><p>동일한 시간 구간의 종가 수익률만 비교해. 가격이 아닌 <strong>수익률의 공분산</strong>으로 계산하며, 유효 표본이 부족하거나 변동성이 거의 없으면 값을 표시하지 않아.</p></div>
-   <div class="explanation"><h3>4팩터 비교 기준</h3><p>지수선물은 KOSPI200 최근월물의 일간 수익률, 금리는 국고채 3년물 수익률의 일간 bp 변화, 원/달러는 USD/KRW의 일간 수익률, 유가는 WTI 근월물 연속 시계열의 일간 수익률을 사용해.</p><p>WTI는 국내 증시 시각에 아직 알 수 없었던 같은 날짜 미국 종가를 사용하면 미래 정보를 섞는 오류가 발생해. 실제 분석에서는 국내 장 시작 전 확인 가능한 마지막 미국 장 마감 값을 사용하고, 만기 교체로 인한 가격 점프도 보정해야 해.</p><p>금리의 장중 1초 데이터는 기본값으로 가정하지 않아. 네 팩터를 동시에 비교할 때는 20·60·120거래일 일간 데이터가 기본이야.</p></div>
-   <div class="explanation"><h3>해석할 때 주의</h3><p>같은 기초자산을 추종하는 현물지수와 지수선물은 높은 상관계수가 자연스러워. 상관계수 상승 자체가 강세 신호는 아니야. 옵션 가격은 변동성·감마·세타 등 비선형 요인이 있어 이 지표에 포함하지 않아.</p></div>
-  </section>
-  <section id="view-settings" class="view" aria-label="설정">
-   <div class="section-heading"><div><div class="mini-heading">PREFERENCES</div><h2>연결 및 설정</h2></div></div>
-   <div class="settings-card"><div class="settings-title">데이터 소스</div><div class="mode-picker"><button id="modeDemo" class="active">데모 보기<span>모의 데이터</span></button><button id="modeLive">실시간 연결<span>KIS 수집 서버</span></button></div><p class="settings-help">데모 수치는 실제 거래소 데이터가 아니야. 실시간 연결에는 기존 KIS 서버와 인증 토큰이 필요해.</p></div>
-   <div class="settings-card"><div class="settings-title">서버 인증</div><label for="token">MONITOR_TOKEN</label><input id="token" type="password" placeholder="서버 인증 토큰" spellcheck="false" autocomplete="off" autocapitalize="off"><div class="settings-actions"><button id="connect" class="primary-button">서버 연결</button><button id="disconnect" class="secondary-button">연결 해제</button></div><p id="connectionMessage" class="settings-help">토큰은 현재 앱 메모리에만 보관하고 저장하지 않아. KIS App Key·Secret은 여기에 입력하지 마.</p></div>
-   <div class="settings-card"><div class="settings-title">기록 내보내기</div><p class="settings-help">서버의 지정 날짜 1초 기록을 CSV로 내보내. 실시간 연결 중에만 사용 가능해.</p><div class="settings-actions"><input id="exportDay" aria-label="내보낼 날짜" type="date"><button id="export" class="secondary-button">CSV 저장</button></div></div>
-   <div class="settings-card"><div class="settings-title">홈 화면에 설치</div><p class="settings-help">실제 HTTPS 주소에서 Safari로 열고 공유 메뉴 → <strong>홈 화면에 추가</strong>를 선택하면 앱처럼 사용할 수 있어. 앱은 조회 화면만 담당하고 시세 수집은 서버에서 계속 실행돼.</p></div>
-   <div class="version-line">K200 Pulse v0.2 · Read-only · No orders</div>
-  </section>
- </main>
- <nav class="bottom-nav" aria-label="주요 메뉴"><button data-view="dashboard" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span>대시보드</span></button><button data-view="statistics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 3 5-9 4 3"/><path d="M3 21h18"/></svg><span>통계</span></button><button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M4 12a8 8 0 0 1 16 0 8 8 0 0 1-16 0"/></svg><span>설정</span></button></nav>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l5-5 4 3 6-8 3 3"/><path d="M3 20h18"/></svg></div><div><div class="eyebrow">MARKET INTELLIGENCE</div><div class="brand-name">K200 <span>Pulse</span></div></div></div>
+ <div class="header-actions"><button type="button" class="iconbtn" id="refresh" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 6v6h-6M4 18v-6h6"/><path d="M5 9a8 8 0 0 1 13-3l2 6M4 12l2 6a8 8 0 0 0 13-3"/></svg></button><button type="button" class="iconbtn" id="settingsTop" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M4 12a8 8 0 0 1 16 0 8 8 0 0 1-16 0"/></svg></button></div>
+</header>
+<div class="banner" id="banner"><strong>DEMO</strong><span>현재 화면은 모의 데이터로 구성된 시제품입니다. 실제 투자에 사용하지 마세요.</span></div>
+<p class="subtitle" id="summary">데이터 소스: 데모 · KIS / 외부 데이터 API 연결 전</p>
+<section id="market">
+ <div class="section-head"><div><div class="label">OVERVIEW · 6 MARKETS</div><h2>주요 시장 지표</h2></div><span class="subtag" id="lastUpdate">최종 갱신 —</span></div>
+ <div class="market-grid" id="marketGrid" aria-label="시장 지표 목록"></div>
+ <p class="note">카드를 누르면 차트를 표시해. KOSPI와 KOSPI200 선물은 투자자별 순매수도 함께 보여줘. 수급과 시세의 갱신 시점은 각각 별도로 표시해.</p>
+</section>
+<section id="factors">
+ <div class="section-head"><div><div class="label">CROSS-MARKET RELATIONSHIP</div><h2>KOSPI 대비 상관분석</h2></div><span class="subtag">60개 관측치 · 미국 전일</span></div>
+ <div class="panel"><p class="factor-intro">KOSPI 당일 수익률과 <strong>그보다 먼저 확정된 미국 전일 지표 변화</strong>의 상관계수(r)와 민감도(β). 미래 정보를 제외하고 매일 계산해. <b>Δr은 5거래일 전과의 차이</b>이며 퍼센트(%)가 아니야.</p>
+ <div class="factor-head"><span>비교 지표</span><span>현재 r</span><span>5일 Δr</span><span>베타 β</span></div><div id="factorRows"></div>
+ <div class="trend-shell"><div class="trend-top"><strong>최근 8주 상관계수 추이</strong><small>60일 롤링 r · 주간 표본</small></div><div id="trendLegend" class="trend-legends"></div><div id="factorTrend" class="trend-canvas" aria-label="네 팩터의 최근 8주 상관계수 추이"></div><div class="trend-hint">각 선은 매일 계산한 60일 상관계수를 5거래일 간격으로 표시. 팩터를 누르면 해당 지표에 집중해 볼 수 있어.</div></div>
+ <div id="factorDetail" class="factor-detail" hidden></div>
+ <div class="factor-source" id="factorMeta">일별 분석 데이터 연결 전</div>
+ <div class="action-row"><button class="btn secondary" type="button" id="uploadCsv">일별 CSV 불러오기</button><input class="visually-hidden" type="file" id="csvFile" accept=".csv,text/csv"></div></div>
+ <p class="section-caption">미국채 30년물은 일간 금리 변화(bp), 나머지는 일간 수익률(%)을 사용해. 따라서 금리 β의 단위는 KOSPI 수익률 %p / 금리 1bp야. r의 부호 반전과 절댓값 변화는 별개로 표시해. 통계적 상관관계는 인과관계나 투자 신호가 아니야.</p>
+</section>
+<section id="options">
+ <div class="section-head"><div><div class="label">DERIVATIVES POSITIONING</div><h2>KOSPI200 옵션 풋·콜 쏠림</h2></div><span class="subtag" id="optionStatus">미연결</span></div>
+ <div class="option-block"><div id="optionMain" class="options-unknown">옵션 거래량·미결제약정 원자료가 연결되면 쏠림 지표가 표시돼.</div><div class="detail-timestamp" id="optionTime">—</div></div>
+ <p class="section-caption">PCR = 풋 ÷ 콜. 거래량과 미결제약정은 분리해 계산해. 계약 수를 기준으로 한 쏠림이며, 순매수 방향이나 상승·하락 전망을 직접 뜻하지 않아. 기준 만기 및 종목 범위를 일관되게 유지해야 해.</p>
+</section>
+<section id="settings" class="config"><h2>연결 설정</h2><small>지금은 데모 데이터로 화면을 확인할 수 있어. 실데이터 연결은 KIS 및 미국 지수·금리·원유 데이터 제공처를 묶은 <strong>읽기 전용 HTTPS 중계 API</strong>가 필요해. GitHub Pages에는 증권사 API 키를 넣지 않아.</small>
+<label class="field-label" for="gateway">중계 API 기본 주소</label><input id="gateway" class="field" placeholder="https://your-gateway.example.com" inputmode="url" autocomplete="off" spellcheck="false">
+<label class="field-label" for="accessToken">대시보드 접근 토큰 (선택)</label><input id="accessToken" class="field" type="password" placeholder="중계 서비스가 요구하는 토큰" autocomplete="off" spellcheck="false">
+<div class="action-row"><button class="btn" id="connect" type="button">실데이터 연결</button><button class="btn secondary" id="demo" type="button">데모로 보기</button><button class="btn secondary" id="empty" type="button">미연결 화면</button></div>
+<p class="section-caption" id="connectMessage">중계 주소·토큰은 기기에 저장하지 않으며 페이지를 닫으면 초기화돼.</p>
+<div class="action-row"><button class="btn secondary" id="downloadTemplate" type="button">일별 시계열 CSV 양식 받기</button></div>
+</section>
+<footer class="section-caption" style="text-align:center;margin-top:26px">K200 Pulse v0.7 · 조회 전용 · 주문 기능 없음</footer>
 </div>
+<nav class="bottom" aria-label="구역 탐색">
+<button type="button" data-target="market" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>시장</button>
+<button type="button" data-target="factors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 16 5-5 4 4 8-9M3 21h18"/></svg>상관분석</button>
+<button type="button" data-target="options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>풋·콜</button>
+<button type="button" data-target="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/></svg>설정</button>
+</nav>
+<div class="detail-cover" id="detailCover" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+ <div class="sheet"><div class="sheet-handle"></div><div class="sheet-header"><div><div class="sheet-title" id="detailTitle">차트</div><div class="sheet-sub" id="detailSub">—</div></div><button id="detailClose" type="button" aria-label="상세 닫기">✕</button></div>
+ <div class="sheet-price" id="detailPrice">—</div><div id="detailChange" class="quote-change">—</div><div id="detailSource" class="detail-timestamp">—</div>
+ <div class="sheet-chart" id="detailChart"></div><div class="chart-control" id="chartControls"><button type="button" data-range="1D" class="selected">1일</button><button type="button" data-range="5D">5일</button><button type="button" data-range="1M">1개월</button><button type="button" data-range="3M">3개월</button><button type="button" data-range="1Y">1년</button></div>
+ <div id="flowBlock"></div>
+ </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
 <script>
-/* K200 Pulse mobile PWA. Demo is explicitly simulated. No trading functions. */
 'use strict';
-const $ = (id) => document.getElementById(id);
-const state = {mode:'demo',token:'',connected:false,selectedInterval:'1s',selectedSeries:'spot',values:null,previous:null,stats:{},chart:[],lastPoll:0,requestBusy:false,demo:null,refreshTimer:null,historyTimer:null,factorWindow:60,factorData:null,factorSource:'waiting'};
-const fmt = (v,d=2) => Number.isFinite(Number(v))&&v!==null&&v!=='' ? Number(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}) : '—';
-const isNum = v => typeof v==='number' && Number.isFinite(v);
-const fmtTime = (t) => { if(!t)return '—'; const date = new Date(t);return Number.isNaN(date.getTime())?'—': date.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})};
-function showView(name){
-  for(const v of document.querySelectorAll('.view')) v.classList.toggle('active',v.id==='view-'+name);
-  for(const b of document.querySelectorAll('.bottom-nav button')){const active=b.dataset.view===name;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
-  window.scrollTo({top:0,behavior:'auto'});
-}
-function setBadge(mode,label,detail){
-  $('sourceLabel').textContent=label;$('subStatus').textContent=detail;
-  $('liveDot').className='status-dot '+(mode==='ok'?'ok':mode==='err'?'err':'');
-}
-function setMessage(msg){ $('connectionMessage').textContent=msg; }
-function changeMode(mode){
- state.mode=mode; state.connected=false; state.token='';$('token').value='';
- $('modeDemo').classList.toggle('active',mode==='demo');$('modeLive').classList.toggle('active',mode==='live');
- if(mode==='demo'){
-   state.demo=createDemo(); state.chart=state.demo.second.slice(-90).map((x,i)=>({ts:Date.now()-((89-i)*1000),spot:x.spot,future:x.future}));
-   setBadge('','모의 데이터','시뮬레이션');state.factorData=makeDemoFactors();state.factorSource='demo';renderFactors();tickDemo();setMessage('데모 모드입니다. 모든 가격과 통계는 임의 생성된 값입니다.');
- }else{
-   state.values=null;state.previous=null;state.stats={};state.chart=[];state.factorData=null;state.factorSource='waiting';renderFactors();
-   setBadge('err','실시간 연결','인증 필요');setMessage('서버에서 설정한 MONITOR_TOKEN만 입력해. 한국투자증권 App Key/Secret은 서버에만 있어야 해.');
-   $('timestamp').textContent='—'; render();
- }
-}
-// Box-Muller: test-only synthetic correlated price movements; never show as real quotes.
-function normal(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-function simulatePath(count,startSpot,startFuture,vol){
- let spot=startSpot,future=startFuture;const out=[];
- for(let i=0;i<count;i++){
-  const s=normal()*vol, f=1.07*s+normal()*vol*.25;
-  spot*=1+s;future*=1+f;
-  out.push({spot,future});
- }return out;
-}
-function calcStats(path,n){
- if(path.length<n+1)return {r:null,beta_future_on_spot:null,valid_pairs:Math.max(0,path.length-1),status:'insufficient_data'};
- const xs=[],ys=[];for(let i=path.length-n;i<path.length;i++){const p=path[i-1],q=path[i];if(p&&q&&p.spot>0&&p.future>0){xs.push(q.spot/p.spot-1);ys.push(q.future/p.future-1)}}
- if(xs.length<20) return {r:null,beta_future_on_spot:null,valid_pairs:xs.length,status:'insufficient_data'};
- const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,mx=mean(xs),my=mean(ys);
- let vx=0,vy=0,cov=0;for(let i=0;i<xs.length;i++){const dx=xs[i]-mx,dy=ys[i]-my;vx+=dx*dx;vy+=dy*dy;cov+=dx*dy}
- if(vx<1e-18||vy<1e-18)return {r:null,beta_future_on_spot:null,valid_pairs:xs.length,status:'zero_variance'};
- return {r:cov/Math.sqrt(vx*vy),beta_future_on_spot:cov/vx,valid_pairs:xs.length,status:'ready'};
-}
-
-const FACTORS = [
- {key:'future',label:'지수선물',desc:'KOSPI200 최근월물 · 일간 수익률',unit:'%'},
- {key:'rate',label:'금리',desc:'국고채 3년물 · 금리 변화(bp)',unit:'bp'},
- {key:'fx',label:'원/달러',desc:'USD/KRW · 일간 수익률',unit:'%'},
- {key:'oil',label:'유가',desc:'WTI 연속선물 · 일간 수익률',unit:'%'}
+// K200 Pulse — Public static frontend. No KIS/OpenAI secrets or order endpoints.
+const $=id=>document.getElementById(id);
+const DEFINITIONS=[
+ {id:'kospi',label:'KOSPI 종합',sub:'KRX · 종합주가지수',unit:'pt',digits:2,flow:true},
+ {id:'k200f',label:'KOSPI200 선물',sub:'KRX · 최근월물',unit:'pt',digits:2,flow:true},
+ {id:'ndx',label:'전일 NASDAQ 100',sub:'NASDAQ · 전일 종가',unit:'pt',digits:2,prior:true},
+ {id:'sox',label:'전일 필라델피아 반도체',sub:'PHLX SOX · 전일 종가',unit:'pt',digits:2,prior:true},
+ {id:'us30y',label:'미국채 30년물 금리',sub:'미국 국채 수익률',unit:'%',digits:3,rate:true},
+ {id:'wti',label:'WTI 선물',sub:'NYMEX · 근월물',unit:'$/bbl',digits:2}
 ];
-// Daily correlation: factor is X and KOSPI200 return in percentage points is Y.
-// Rate X is bp change; other X values are percentage returns.
-function factorRegression(rows,key,window){
- const selected=rows.slice(-window),xs=[],ys=[];
- for(const v of selected){
-   const x=v[key],y=v.spot;
-   if(isNum(x)&&isNum(y)){xs.push(x);ys.push(y)}
+const FAC=[{id:'ndx',name:'NASDAQ 100',units:'KOSPI %p / NDX 1%p'},{id:'sox',name:'필라델피아 반도체',units:'KOSPI %p / SOX 1%p'},{id:'us30y',name:'미국채 30년물',units:'KOSPI %p / 금리 1bp'},{id:'wti',name:'WTI 선물',units:'KOSPI %p / WTI 1%p'}];
+const state={factorFocus:'all',factorExpanded:null,mode:'demo',gateway:'',token:'',quotes:{},flows:{},options:null,daily:[],charts:{},latest:null,updated:null,selected:null,range:'1D',timer:null,polling:false,runId:0,dailySource:'none'};
+const sane=n=>typeof n==='number'&&Number.isFinite(n);
+const num=(n,d=2)=>sane(n)?n.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const signed=(n,d=2,suffix='')=>sane(n)?(n>0?'+':'')+num(n,d)+suffix:'—';
+const findDef=id=>DEFINITIONS.find(x=>x.id===id);
+const tFormat=t=>{if(!t)return '시간 미확인'; const d=new Date(t);return !Number.isFinite(d.getTime())?'시간 미확인':new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(d)+' KST'};
+const latestValid=arr=>arr.filter(sane).at(-1);
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toast._timer);toast._timer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function badge(q){if(state.mode==='demo')return {text:'모의',cls:'demo'};if(!q||!sane(q.value))return{text:'미연결',cls:''};const age=q.asof?Date.now()-new Date(q.asof).getTime():Infinity;const status=q.status;
+ if(status==='live'&&age>=0&&age<15000)return{text:'실시간',cls:'live'};
+ if(status==='prior_close')return{text:'전일마감',cls:'prior'};
+ if(status==='closed')return{text:'장마감',cls:'prior'};
+ if(status==='delayed'||(status==='live'&&age>=15000))return{text:'지연',cls:'late'};
+ return{text:'시점확인',cls:'late'};}
+function quoteValue(q,def){return q&&sane(q.value)?num(q.value,def.digits)+(def.rate?'%':''): '—';}
+function priceChange(q,def){if(!q||!sane(q.pct))return '전일 대비 —';return `${signed(q.pct,2,'%')}${def.rate&&sane(q.bp)?'  ·  '+signed(q.bp,1,'bp'):''}`;}
+function initGrid(){for(const d of DEFINITIONS){const b=document.createElement('button');b.type='button';b.className='quote'+(d.id==='kospi'||d.id==='k200f'?' featured':'');b.dataset.symbol=d.id;b.innerHTML=`<div class="quote-head"><span class="quote-name">${escapeHtml(d.label)}</span><span class="status" id="tag-${d.id}">—</span></div><div class="quote-value" id="val-${d.id}">—</div><div class="quote-change" id="chg-${d.id}">전일 대비 —</div><div class="quote-foot"><span class="quote-time" id="time-${d.id}">—</span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="m9 5 7 7-7 7"/></svg></div>`;b.addEventListener('click',()=>showDetail(d.id));$('marketGrid').append(b);}}
+function renderQuotes(){for(const d of DEFINITIONS){const q=state.quotes[d.id]||null, b=badge(q);$('tag-'+d.id).textContent=b.text;$('tag-'+d.id).className='status '+b.cls;$('val-'+d.id).textContent=quoteValue(q,d);$('chg-'+d.id).textContent=priceChange(q,d);$('chg-'+d.id).className='quote-change '+(q&&sane(q.pct)?q.pct>0?'up':q.pct<0?'down':'flat':'flat');$('time-'+d.id).textContent=q?(q.source||'출처 미확인')+' · '+tFormat(q.asof):'데이터 없음';}
+ $('lastUpdate').textContent=state.updated?'갱신 '+tFormat(state.updated):'갱신 전';
+ const demo=state.mode==='demo', live=state.mode==='live';$('banner').className='banner'+(live?' is-live':'');$('banner').innerHTML=demo?'<strong>DEMO</strong><span>모든 시세와 통계는 예시용 가상 수치입니다. 실거래 자료가 아닙니다.</span>':live?'<strong>CONNECTED</strong><span>연결된 데이터 소스를 사용합니다. 각 카드의 시점·지연 여부를 확인하세요.</span>':'<strong>OFFLINE</strong><span>데이터 연결 전입니다. 실측 자료를 연결하거나 데모를 선택하세요.</span>';
+ $('summary').textContent=demo?'모의 데이터 · 시장 전체 가상 데이터':live?'조회 전용 데이터 API · 지표별 갱신 시점 확인':'데이터 소스 미연결';}
+function pct(a,b){return sane(a)&&sane(b)&&b>0&&a>0?(a/b-1)*100:null;}
+function getFactorPairs(rows,id){
+ // date is common civil market close date. For Korean session t, use factor close t-1, known before KRX session t.
+ // No forward filling. Missing values yield no pair. Raw daily rows must be normalized by backend into a KR session calendar.
+ const pairs=[];
+ for(let i=2;i<rows.length;i++){
+  const today=rows[i],prior=rows[i-1],older=rows[i-2];
+  const kret=pct(today.kospi,prior.kospi);
+  const x=id==='us30y'?sane(prior.us30y)&&sane(older.us30y)?(prior.us30y-older.us30y)*100:null:pct(prior[id],older[id]);
+  if(sane(x)&&sane(kret))pairs.push({x,y:kret,date:today.date});
  }
- if(xs.length<Math.max(15,Math.ceil(window*.8)))return {r:null,beta:null,n:xs.length,status:'insufficient_data'};
- const mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length;
- let xx=0,yy=0,xy=0;
- for(let i=0;i<xs.length;i++){const dx=xs[i]-mx,dy=ys[i]-my;xx+=dx*dx;yy+=dy*dy;xy+=dx*dy}
- if(xx<=1e-14||yy<=1e-14)return {r:null,beta:null,n:xs.length,status:'zero_variance'};
- return {r:xy/Math.sqrt(xx*yy),beta:xy/xx,n:xs.length,status:'ready'};
+ return pairs.slice(-60);
 }
-function makeDemoFactors(){
- // Synthetic, not market data. Spot and factors in percent except rate in bp.
- const out=[];
- for(let i=0;i<155;i++){
-  const spot=normal()*.7;
-  out.push({
-   spot,
-   future:1.02*spot+normal()*.16,
-   rate:-1.9*spot+normal()*2.7,
-   fx:-.45*spot+normal()*.60,
-   oil:.28*spot+normal()*1.35
-  });
+function regression(pairs){if(pairs.length<60)return{r:null,beta:null,n:pairs.length};const a=pairs.reduce((s,v)=>s+v.x,0)/pairs.length,b=pairs.reduce((s,v)=>s+v.y,0)/pairs.length;let xx=0,xy=0,yy=0;for(const p of pairs){let dx=p.x-a,dy=p.y-b;xx+=dx*dx;xy+=dx*dy;yy+=dy*dy;}if(xx<1e-12||yy<1e-12)return{r:null,beta:null,n:pairs.length};return{r:xy/Math.sqrt(xx*yy),beta:xy/xx,n:pairs.length};}
+// Each rolling point is computed from 60 *valid* paired Korean sessions, never from prices.
+// A missing factor close at the target session yields no new point; no stale forward-fill.
+function factorRolling(rows,id){
+ const out=[];const pool=[];
+ for(let i=2;i<rows.length;i++){
+  const t=rows[i],y=pct(t.kospi,rows[i-1].kospi);
+  const x=id==='us30y'?(sane(rows[i-1].us30y)&&sane(rows[i-2].us30y)?(rows[i-1].us30y-rows[i-2].us30y)*100:null):pct(rows[i-1][id],rows[i-2][id]);
+  if(sane(x)&&sane(y))pool.push({x,y,date:t.date});
+  // At most 90 KR sessions of history for 60 paired observations. Do not let gaps span years.
+  const minDate=rows[Math.max(2,i-89)].date;
+  while(pool.length&&pool[0].date<minDate)pool.shift();
+  const stats=sane(x)&&sane(y)?regression(pool.slice(-60)):{r:null,beta:null,n:Math.min(pool.length,60)};
+  out.push({date:t.date,index:i,r:stats.r,beta:stats.beta,n:stats.n});
  }
  return out;
 }
+const FAC_COLORS={ndx:'#72dabb',sox:'#84b4ff',us30y:'#ffc58c',wti:'#cb9cf8'};
+function rTrendLabel(now,was){
+ if(!sane(now)||!sane(was))return '자료 부족';
+ if(now*was<0)return '부호 전환';
+ const change=Math.abs(now)-Math.abs(was);
+ return Math.abs(change)<.005?'관계 유지':change>0?'관계 강화':'관계 약화';
+}
+function chartSvg(lines,{mode='r',height=210,weekly=false}={}){
+ const WIDTH=430,HEIGHT=height,L=36,R=13,T=15,B=30,W=WIDTH-L-R,H=HEIGHT-T-B;
+ const values=lines.flatMap(l=>l.points.filter(p=>sane(p.v)).map(p=>p.v));
+ if(!values.length)return '<div style="display:grid;place-items:center;height:100%;color:#859cae;font-size:11px">표시할 관측치가 부족해.</div>';
+ let lo=-1,hi=1;
+ if(mode==='beta'){
+  const vmin=Math.min(...values),vmax=Math.max(...values),pad=Math.max((vmax-vmin)*.18,Math.abs(vmax)*.05,.04);
+  lo=vmin-pad;hi=vmax+pad;
+ }
+ const n=Math.max(...lines.map(l=>l.points.length));
+ const atX=i=>L+W*(n===1?.5:i/(n-1));
+ const atY=v=>T+H*(hi-v)/(hi-lo);
+ let out=`<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="none" role="img" aria-label="${mode==='beta'?'베타':'상관계수'} 변화 그래프">`;
+ const ticks=mode==='r'?[-1,-.5,0,.5,1]:[lo,(lo+hi)/2,hi];
+ for(const tick of ticks){const y=atY(tick);out+=`<path d="M${L} ${y.toFixed(1)} H${WIDTH-R}" stroke="${Math.abs(tick)<1e-10?'#618596':'#294052'}" stroke-dasharray="${Math.abs(tick)<1e-10?'2,4':'3,5'}" stroke-width="1"/><text x="${L-6}" y="${(y+3.5).toFixed(1)}" font-size="10" text-anchor="end" fill="#92aabc">${tick.toFixed(mode==='r'?1:2)}</text>`;}
+ for(const l of lines){
+  let segment=[];const flush=()=>{if(segment.length>1)out+=`<polyline fill="none" points="${segment.join(' ')}" stroke="${l.color}" stroke-width="${weekly?2.8:2.4}" stroke-linecap="round" stroke-linejoin="round" opacity="${l.opacity??1}"/>`;segment=[];};
+  l.points.forEach((p,i)=>{if(!sane(p.v)){flush();return;}segment.push(`${atX(i).toFixed(1)},${atY(p.v).toFixed(1)}`);});flush();
+  if(weekly){let j=l.points.length-1;while(j>=0&&!sane(l.points[j]?.v))j--;if(j>=0){const p=l.points[j];out+=`<circle cx="${atX(j).toFixed(1)}" cy="${atY(p.v).toFixed(1)}" r="3.1" fill="${l.color}"/>`;}}
+ }
+ if(n>1){const last=lines[0]?.points||[];const labels=[{i:0,align:'start'},{i:Math.floor((n-1)/2),align:'middle'},{i:n-1,align:'end'}];for(const tick of labels){const d=last[tick.i]?.date;out+=`<text x="${atX(tick.i).toFixed(1)}" y="${HEIGHT-8}" font-size="10" text-anchor="${tick.align}" fill="#93a8b9">${d?escapeHtml(d.slice(5)):'—'}</text>`;}}
+ return out+'</svg>';
+}
+function weekSamples(rolling){
+ // 8 × 5 business-day spans, 9 nodes including current. Never interpolate missing values.
+ const out=[];const end=rolling.length-1;
+ for(let k=8;k>=0;k--){const p=rolling[end-k*5];out.push({date:p?.date||'',v:sane(p?.r)?p.r:null});}
+ return out;
+}
+function showTrendDetail(id,series){
+ const holder=$('factorDetail');if(!id||!series[id]){holder.hidden=true;holder.innerHTML='';return;}
+ const f=FAC.find(x=>x.id===id),points=series[id],last=points.at(-1),prev=points.at(-6),delta=sane(last?.r)&&sane(prev?.r)?last.r-prev.r:null;
+ const recent=points.slice(-60),rPoints=recent.map(p=>({date:p.date,v:p.r})),betaPoints=recent.map(p=>({date:p.date,v:p.beta}));
+ holder.hidden=false;
+ holder.innerHTML=`<div class="factor-detail-head"><div><div class="factor-detail-title">${escapeHtml(f.name)} · 일별 상세</div><div class="factor-unit">60일 롤링 · ${escapeHtml(f.units)}</div></div><button type="button" class="factor-detail-close" id="factorClose">닫기 ✕</button></div>
+ <div class="factor-detail-stat"><div><small>현재 상관계수</small><b>${signed(last?.r,3)}</b></div><div><small>5거래일 Δr</small><b>${signed(delta,3)}</b></div><div><small>현재 베타</small><b>${signed(last?.beta,3)}</b></div></div>
+ <div class="mini-chart-title">최근 60거래일 · 상관계수 r</div><div class="mini-chart">${chartSvg([{color:FAC_COLORS[id],points:rPoints}],{mode:'r',height:170})}</div>
+ <div class="mini-chart-title">최근 60거래일 · 베타 β</div><div class="mini-chart">${chartSvg([{color:'#80bcff',points:betaPoints}],{mode:'beta',height:170})}</div>
+ <div class="trend-hint">마지막 유효 관측일 ${escapeHtml(last?.date||'—')} · 유효 표본 ${last?.n||0}/60쌍 · β의 단위는 위에 표시. 과거 시점의 60일 이동계수이며 미래 예측이 아니야.</div>`;
+ $('factorClose').addEventListener('click',()=>{state.factorExpanded=null;renderFactors();});
+}
 function renderFactors(){
- const wrap=$('factorRows');if(!wrap)return;
- wrap.replaceChildren();
- const w=state.factorWindow;
- const source=state.factorSource;
- const raw=state.factorData;
- for(const f of FACTORS){
-  let result=null;
-  if(source==='demo' && Array.isArray(raw))result=factorRegression(raw,f.key,w);
-  if(source==='live' && raw && raw.factors && raw.factors[f.key]) result=raw.factors[f.key];
-  const row=document.createElement('div');row.className='factor-row';
-  const label=document.createElement('div');label.className='factor-label';label.textContent=f.label;
-  const small=document.createElement('small');small.textContent=f.desc;label.appendChild(small);
-  const r=document.createElement('div'),b=document.createElement('div');
-  const rv=result?.r,bv=result?.beta;
-  r.className='factor-stat '+(isNum(rv)?(rv<0?'neg':'pos'):'none');r.textContent=isNum(rv)?(rv>=0?'+':'')+fmt(rv,3):'—';
-  b.className='factor-stat beta '+(isNum(bv)?(bv<0?'neg':'pos'):'none');b.textContent=isNum(bv)?(bv>=0?'+':'')+fmt(bv,3):'—';
-  row.append(label,r,b);wrap.appendChild(row);
+ const holder=$('factorRows');holder.innerHTML='';const series={};
+ for(const f of FAC)series[f.id]=factorRolling(state.daily,f.id);
+ for(const f of FAC){
+  const points=series[f.id],last=points.at(-1),prev=points.at(-6),r=last?.r,beta=last?.beta;
+  const delta=sane(r)&&sane(prev?.r)?r-prev.r:null,move=rTrendLabel(r,prev?.r);
+  const row=document.createElement('button');row.type='button';row.className='factor-row'+(state.factorExpanded===f.id?' selected':'');
+  row.setAttribute('aria-label',`${f.name} 상세 상관관계 추이 열기`);row.setAttribute('aria-expanded',state.factorExpanded===f.id?'true':'false');
+  row.innerHTML=`<div><div class="factor-title">${escapeHtml(f.name)}</div><div class="factor-unit">${escapeHtml(f.units)}</div></div>
+   <div class="factor-number ${!sane(r)?'na':r>0?'up':'down'}">${signed(r,2)}</div>
+   <div><div class="factor-number delta ${!sane(delta)?'na':'flat'}">${signed(delta,2)}</div><div class="factor-move">${move}</div></div>
+   <div class="factor-number beta ${!sane(beta)?'na':'flat'}">${signed(beta,3)}</div>`;
+  row.addEventListener('click',()=>{state.factorExpanded=state.factorExpanded===f.id?null:f.id;state.factorFocus=f.id;renderFactors();if(state.factorExpanded)$('factorDetail').scrollIntoView({block:'nearest',behavior:'smooth'});});
+  holder.append(row);
  }
- const lbl=$('factorStatus');
- lbl.textContent=source==='demo' ? `모의 데이터 · 최근 ${w}거래일 · 실측치 아님` : source==='live' ? `실제 서버 계산값 · 최근 ${w}거래일 · 업데이트 ${raw?.asof||'확인 필요'}` : '팩터 데이터 없음 · 서버 /v1/factors 미연결';
+ const legend=$('trendLegend');legend.innerHTML='';
+ [{id:'all',name:'전체'},...FAC.map(f=>({id:f.id,name:f.name}))].forEach(f=>{
+  const b=document.createElement('button');b.type='button';b.className='trend-legend'+(state.factorFocus===f.id?' active':'');b.setAttribute('aria-pressed',state.factorFocus===f.id?'true':'false');b.innerHTML=f.id==='all'?'전체':`<span class="legend-dot" style="background:${FAC_COLORS[f.id]}"></span>${escapeHtml(f.name)}`;
+  b.addEventListener('click',()=>{state.factorFocus=f.id;renderFactors();});legend.append(b);
+ });
+ const focus=state.factorFocus;
+ $('factorTrend').innerHTML=chartSvg(FAC.map(f=>({color:FAC_COLORS[f.id],points:weekSamples(series[f.id]),opacity:focus==='all'||focus===f.id?1:.13})),{mode:'r',height:224,weekly:true});
+ showTrendDetail(state.factorExpanded,series);
+ const count=state.daily.length;
+ $('factorMeta').textContent=state.dailySource==='demo'?`모의 시계열 ${count}거래일 · 모든 통계 및 그래프는 예시용`:
+ state.dailySource==='csv'?`CSV ${count}개 날짜 · 60개 유효 수익률 쌍 + 주간 변화를 위한 추가 5일 + 8주 추이를 위한 과거 40일 필요`:
+ state.dailySource==='api'?`API 원자료 ${count}개 날짜 · 일별 60개 유효 수익률 쌍으로 재계산`:
+ '일봉 미연결 · 시계열을 불러오면 자동 계산 (8주 추이까지 최소 약 102거래일 필요)';
 }
-async function loadFactors(){
- if(state.mode!=='live'||!state.connected)return;
- const w=state.factorWindow;
- try{
-  const data=await requestJSON('/v1/factors?window='+w);
-  if(state.mode!=='live'||w!==state.factorWindow)return;
-  if(!data||!data.factors)throw Error('factor payload missing');
-  state.factorData=data;state.factorSource='live';renderFactors();
- }catch(_){state.factorData=null;state.factorSource='waiting';renderFactors()}
+function renderOptions(){const x=state.options;const tag=$('optionStatus');if(!x||!sane(x.callVolume)||!sane(x.putVolume)||x.callVolume<0||x.putVolume<0||!x.expiry){tag.textContent='미연결';$('optionMain').innerHTML='<div class="options-unknown">옵션 체결 거래량·미결제약정이 수집되면 풋·콜 쏠림을 계산해 보여줘.</div>';$('optionTime').textContent='원자료 미연결';return;}
+ tag.textContent=state.mode==='demo'?'모의':badge({value:x.putVolume,asof:x.asof,status:x.status}).text;
+ const sum=x.callVolume+x.putVolume, c=sum?100*x.callVolume/sum:null,p=sum?100*x.putVolume/sum:null,pcr=x.callVolume>0?x.putVolume/x.callVolume:null;
+ const oiPCR=sane(x.callOI)&&sane(x.putOI)&&x.callOI>0?x.putOI/x.callOI:null;
+ $('optionMain').innerHTML=`<div class="option-legend"><span class="call">콜 ${sane(c)?num(c,1)+'%':'—'}</span><span class="put">풋 ${sane(p)?num(p,1)+'%':'—'}</span></div><div class="pcr-line"><div class="pcr-call" style="width:${sane(c)?c:50}%"></div><div class="pcr-put" style="width:${sane(p)?p:50}%"></div></div><div class="pcr-detail"><div class="pcr-mini"><span>거래량 PCR</span><strong>${num(pcr,2)}</strong><small>콜 ${num(x.callVolume,0)} / 풋 ${num(x.putVolume,0)} 계약</small></div><div class="pcr-mini"><span>미결제약정 PCR</span><strong>${num(oiPCR,2)}</strong><small>콜 ${num(x.callOI,0)} / 풋 ${num(x.putOI,0)} 계약</small></div></div><div class="pcr-summary">기준: ${escapeHtml(x.expiry)} · ${escapeHtml(x.scope||'수집 대상 범위 미확인')}<br>거래량의 콜·풋 비중을 나타내며, 순매수 방향은 알 수 없어.</div>`;
+ $('optionTime').textContent=(x.source||'출처 미확인')+' · '+tFormat(x.asof);}
+function lineSVG(series, rate=false){const nums=series.filter(v=>sane(v));if(nums.length<2)return'<div style="display:grid;place-items:center;height:100%;color:#90a7ba;font-size:12px">표시할 시계열 데이터가 없어.</div>';
+ const width=400,height=200,pad=15,min=Math.min(...nums),max=Math.max(...nums),span=Math.max(max-min,Math.abs(max)*.003,.001),lo=min-(span-(max-min))*.5,hi=lo+span;
+ const coords=nums.map((p,i)=>({x:pad+(width-pad*2)*i/(nums.length-1),y:height-pad-(p-lo)/span*(height-pad*2)}));
+ const points=coords.map(q=>q.x.toFixed(1)+','+q.y.toFixed(1)).join(' ');const positive=nums.at(-1)>=nums[0],color=positive?'#65d8b9':'#f18b9d';
+ const area=`${pad},${height-pad} ${points} ${width-pad},${height-pad}`;
+ return `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="가격 추이 선 차트"><defs><linearGradient id="grad" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".17"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="M${pad} 48 H${width-pad} M${pad} 103 H${width-pad} M${pad} 158 H${width-pad}" stroke="#294457" opacity=".6" stroke-dasharray="3,5" fill="none"/><polygon points="${area}" fill="url(#grad)"/><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${coords.at(-1).x}" cy="${coords.at(-1).y}" r="3.7" fill="${color}"/></svg>`;}
+function flowBlock(id){const flow=state.flows[id];if(!flow||!['foreign','institution','retail'].some(k=>sane(flow[k]))){return `<div class="flow-title">투자자별 수급</div><div class="flowfoot">투자주체별 순매수 데이터 미연결. 단순 체결 거래량을 순매수로 표시하지 않아.</div>`;}
+ const max=Math.max(1,...['foreign','institution','retail'].map(k=>Math.abs(flow[k]||0)));
+ const labels={foreign:'외국인',institution:'기관',retail:'개인'};
+ const lines=['foreign','institution','retail'].map(k=>{const val=flow[k],pos=sane(val)&&val>=0,w=sane(val)?(Math.abs(val)/max*48):0;return `<div class="flowrow"><span>${labels[k]}</span><div class="flowtrack">${sane(val)?`<div class="flowfill ${pos?'':'neg'}" style="${pos?'left:50%':'left:'+(50-w)+'%'};width:${w}%"></div>`:''}</div><span class="flowval ${sane(val)?val>=0?'up':'down':''}">${sane(val)?signed(val,0):'—'}</span></div>`;}).join('');
+ return `<div class="flow-title">투자자별 당일 누적 순매수</div>${lines}<div class="flowfoot">단위: ${escapeHtml(flow.unit||'제공 단위 미확인')} · ${escapeHtml(flow.source||'출처 미확인')} · ${tFormat(flow.asof)}<br>시세와 수급의 갱신 시각은 다를 수 있어.</div>`;}
+async function showDetail(id){state.selected=id;state.range='1D';$('detailCover').classList.add('open');document.body.style.overflow='hidden';for(const b of $('chartControls').querySelectorAll('button'))b.classList.toggle('selected',b.dataset.range==='1D');renderDetail();if(state.mode==='live')await loadSeries(id,'1D');}
+function renderDetail(){const d=findDef(state.selected);if(!d)return;const q=state.quotes[d.id];$('detailTitle').textContent=d.label;$('detailSub').textContent=d.sub;
+ $('detailPrice').textContent=quoteValue(q,d);$('detailChange').textContent=priceChange(q,d);$('detailChange').className='quote-change '+(q&&sane(q.pct)?q.pct>0?'up':q.pct<0?'down':'flat':'flat');
+ $('detailSource').textContent=(state.mode==='demo'?'[모의] ':'' )+(q?.source||'데이터 미연결')+' · '+tFormat(q?.asof);
+ const arr=state.charts[d.id]?.[state.range]||[];$('detailChart').innerHTML=lineSVG(arr,d.rate);$('flowBlock').innerHTML=d.flow?flowBlock(d.id):'<div class="flowfoot">이 지표는 차트 조회만 제공해.</div>';
 }
-function createDemo(){
- const minutes=simulatePath(82,398.5,399.1,.0012);
- const base=minutes[minutes.length-1]; const second=simulatePath(325,base.spot,base.future,.00016);
- return {minute:minutes,second,step:0,lastMinute:Date.now()};
-}
-function tickDemo(){
- if(state.mode!=='demo')return;
- const d=state.demo;
- const prev=d.second[d.second.length-1];const z=normal()*.00013;
- const next={spot:prev.spot*(1+z),future:prev.future*(1+1.06*z+normal()*.000055)};
- d.second.push(next);if(d.second.length>360)d.second.shift();
- if(Date.now()-d.lastMinute>60000){d.minute.push(next);if(d.minute.length>100)d.minute.shift();d.lastMinute=Date.now()}
- state.previous=state.values;
- state.values={spot:next.spot,future:next.future,call:Math.max(.01,3.24+(next.spot-398.5)*.08),put:Math.max(.01,2.88-(next.spot-398.5)*.07),ts:Date.now()/1000};
- state.stats={'1s':calcStats(d.second,300),'1m':calcStats(d.minute,60)};
- state.chart=d.second.slice(-90).map((x,i)=>({ts:Date.now()-((89-i)*1000),spot:x.spot,future:x.future}));
- $('timestamp').textContent=fmtTime(Date.now());render();
-}
-function updateNum(id,v){ $(id).textContent=fmt(v); }
-function renderMove(id,key){
- const el=$(id),v=state.values&&state.values[key],prior=state.previous&&state.previous[key];
- if(!isNum(v)||!isNum(prior)){el.textContent='업데이트 전';el.className='sub-value muted';return}
- const diff=v-prior,pct=prior?diff/prior*100:0;
- el.textContent=`이전 갱신 대비 ${diff>=0?'+':''}${fmt(diff,3)} (${pct>=0?'+':''}${fmt(pct,3)}%)`;
- el.className='sub-value '+(diff>0?'up':diff<0?'down':'muted');
-}
-function explainStatus(s){
- const status=s&&s.status;
- return ({ready:'계산 완료',insufficient_data:'표본 수 부족',zero_variance:'변동성 부족',data_stale:'데이터 지연',market_closed_historical:'장 종료 · 과거 통계'}[status]||'데이터 확인 중');
-}
-function render(){
- const v=state.values||{};
- ['spot','future','call','put'].forEach(k=>updateNum(k+'Value',v[k]));
- renderMove('spotMove','spot');renderMove('futureMove','future');
- if(isNum(v.spot)&&isNum(v.future)){
-    const b=v.future-v.spot; $('basisValue').textContent=(b>=0?'+':'')+fmt(b,3)+' pt';
- }else $('basisValue').textContent='—';
- const s=state.stats[state.selectedInterval]||{};
- $('corrValue').textContent=isNum(s.r)?fmt(s.r,3):'—';
- $('betaValue').textContent=isNum(s.beta_future_on_spot)?fmt(s.beta_future_on_spot,3):'—';
- $('statStatus').textContent=explainStatus(s);
- $('statDot').className='stat-dot '+(s.status==='ready'?'ok':s.status==='data_stale'?'err':'');
- $('validPairs').textContent='유효 표본 '+(s.valid_pairs??'—')+'쌍';
- for(const interval of ['1s','1m']){
-    const x=state.stats[interval]||{};
-    $(interval==='1s'?'detail1sR':'detail1mR').textContent=isNum(x.r)?fmt(x.r,4):'—';
-    $(interval==='1s'?'detail1sB':'detail1mB').textContent=isNum(x.beta_future_on_spot)?fmt(x.beta_future_on_spot,4):'—';
-    $(interval==='1s'?'detail1sStatus':'detail1mStatus').textContent=explainStatus(x)+' · 유효 수익률 쌍 '+(x.valid_pairs??'—');
- }
- drawChart();
-}
-function drawChart(){
- const pts=state.chart.filter(p=>isNum(p[state.selectedSeries]));
- const svg=$('priceChart');
- while(svg.firstChild)svg.removeChild(svg.firstChild);
- const ns='http://www.w3.org/2000/svg';
- const make=(tag,attrs={})=>{const el=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))el.setAttribute(k,v);return el};
- if(pts.length<2){let t=make('text',{x:180,y:80,fill:'#8299ab','text-anchor':'middle','font-size':'13'});t.textContent='기록 데이터가 없습니다';svg.appendChild(t);$('chartStart').textContent='—';$('chartEnd').textContent='—';return}
- const arr=pts.map(p=>p[state.selectedSeries]);let low=Math.min(...arr),high=Math.max(...arr);let pad=(high-low)*.18||.1;low-=pad;high+=pad;
- for(let i=0;i<4;i++){const y=12+i*39;svg.appendChild(make('line',{x1:0,y1:y,x2:360,y2:y,stroke:'#263a4c','stroke-width':'0.8','stroke-dasharray':'3 6'}))}
- const path=arr.map((v,i)=>`${i?'L':'M'}${(i/(arr.length-1)*360).toFixed(2)},${(140-(v-low)/(high-low)*130).toFixed(2)}`).join(' ');
- const color=state.selectedSeries==='spot'?'#69dfba':'#86bbff';
- svg.appendChild(make('path',{d:path,fill:'none',stroke:color,'stroke-width':'2.3','stroke-linecap':'round','stroke-linejoin':'round'}));
- const last=arr[arr.length-1],y=140-(last-low)/(high-low)*130;
- svg.appendChild(make('circle',{cx:360,cy:y,r:3.5,fill:color,stroke:'#111f2d','stroke-width':2}));
- $('chartStart').textContent=fmtTime(pts[0].ts* (pts[0].ts<1e11?1000:1));
- $('chartEnd').textContent=fmtTime(pts[pts.length-1].ts* (pts[pts.length-1].ts<1e11?1000:1));
-}
-async function requestJSON(url){
- const r=await fetch(url,{headers:{Authorization:'Bearer '+state.token},cache:'no-store'});
- if(!r.ok)throw Error(r.status===401?'인증 실패: MONITOR_TOKEN 확인':`서버 오류 HTTP ${r.status}`);
- return r.json();
-}
-async function pollLive(){
- if(state.mode!=='live'||!state.connected||state.requestBusy)return;
- state.requestBusy=true;
- try{
-   const body=await requestJSON('/v1/state');
-   if(state.mode!=='live')return;
-   const market=body.market||{},latest=market.latest||{};
-   state.previous=state.values;
-   state.values={spot:latest.spot??null,future:latest.future??null,call:latest.call??null,put:latest.put??null,ts:latest.ts};
-   state.stats={'1s':body.corr_beta_1s||{},'1m':body.corr_beta_1m||{}};
-   let age=market.status?.sample_age_sec,feed=market.status?.feed||'unknown';
-   let valid=market.session_now&&feed==='live'&&age!==undefined&&age<=6&&state.values.spot!=null&&state.values.future!=null;
-   const label=market.session_now ? (valid?'실시간 수집':'지연 또는 연결 대기'):'장 종료 · 과거 기록';
-   setBadge(valid?'ok':market.session_now?'err':'','KIS 실시간',label);
-   $('timestamp').textContent=latest.ts?fmtTime(latest.ts*1000):'기록 없음';
-   state.lastPoll=Date.now();render();
- }catch(err){setBadge('err','KIS 연결 오류','데이터 조회 실패');setMessage(String(err.message));}
- finally{state.requestBusy=false}
-}
-async function refreshHistory(){
- if(state.mode!=='live'||!state.connected)return;
- try{
-   const r=await requestJSON('/v1/history?interval=1m&limit=120');
-   if(state.mode==='live') {state.chart=r.points||[];drawChart()}
- }catch(_e){} // Keep state error visible from main polling endpoint.
-}
-async function connect(){
- const value=$('token').value.trim();
- if(state.mode!=='live'){changeMode('live');$('token').value=value;}
- if(!value){setMessage('서버 인증 토큰을 입력해.');return}
- state.token=value; setMessage('연결 확인 중…');
- try{
-   await requestJSON('/v1/state');state.connected=true;setMessage('연결 성공. 인증 토큰은 메모리에만 저장됩니다.');await pollLive();await refreshHistory();await loadFactors();showView('dashboard');
- }catch(err){state.connected=false;state.token='';setBadge('err','실시간 연결','인증 실패');setMessage(String(err.message))}
-}
-function disconnect(){state.connected=false;state.token='';$('token').value='';state.values=null;state.stats={};state.chart=[];state.previous=null;setBadge('err','실시간 연결','연결 해제');$('timestamp').textContent='—';setMessage('실시간 연결이 해제되었습니다.');render()}
-async function exportCSV(){
- if(state.mode!=='live'||!state.connected){setMessage('CSV 내보내기는 실시간 서버 연결 중에 사용할 수 있어.');return}
- const day=$('exportDay').value;if(!day){setMessage('내보낼 날짜를 선택해.');return}
- try{
-  const r=await fetch('/v1/export.csv?day='+encodeURIComponent(day),{headers:{Authorization:'Bearer '+state.token},cache:'no-store'});
-  if(!r.ok)throw Error('HTTP '+r.status);
-  const blob=await r.blob(),href=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=href;a.download='kospi200-'+day+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),3000);
-  setMessage(day+' CSV 내보내기를 요청했습니다.');
- }catch(err){setMessage('내보내기 실패: '+err.message)}
-}
-function initialize(){
- document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
- $('headSettings').addEventListener('click',()=>showView('settings'));
- document.querySelectorAll('[data-interval]').forEach(b=>b.addEventListener('click',()=>{
-    state.selectedInterval=b.dataset.interval;
-    document.querySelectorAll('[data-interval]').forEach(x=>{const yes=x===b;x.classList.toggle('active',yes);x.setAttribute('aria-selected',yes?'true':'false')});render();
- }));
- document.querySelectorAll('[data-series]').forEach(b=>b.addEventListener('click',()=>{
-    state.selectedSeries=b.dataset.series;
-    document.querySelectorAll('[data-series]').forEach(x=>{const yes=x===b;x.classList.toggle('active',yes);x.setAttribute('aria-selected',yes?'true':'false')});drawChart();
- }));
- document.querySelectorAll('[data-window]').forEach(b=>b.addEventListener('click',()=>{
-   state.factorWindow=Number(b.dataset.window);
-   document.querySelectorAll('[data-window]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-selected',on?'true':'false')});
-   if(state.mode==='live'){state.factorData=null;state.factorSource='waiting';renderFactors();loadFactors()}
-   else renderFactors();
- }));
- $('modeDemo').addEventListener('click',()=>changeMode('demo'));
- $('modeLive').addEventListener('click',()=>changeMode('live'));
- $('connect').addEventListener('click',connect);
- $('disconnect').addEventListener('click',disconnect);
- $('export').addEventListener('click',exportCSV);
- $('exportDay').value=new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
- changeMode('demo');state.refreshTimer=setInterval(()=>{if(state.mode==='demo')tickDemo();else if(state.connected)pollLive()},1000);
- state.historyTimer=setInterval(()=>{refreshHistory();loadFactors()},30000);
- // Standalone GitHub Pages demo: no service worker required.
-}
-if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initialize); else initialize();
-
+function closeDetail(){state.selected=null;$('detailCover').classList.remove('open');document.body.style.overflow='';}
+function seeded(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+function demoHistory(){const rand=seeded(54347),arr=[];let k=2670,n=16500,s=3100,y=4.25,o=73.2;const now=new Date('2026-03-02T00:00:00Z');while(arr.length<190){if(now.getUTCDay()!==0&&now.getUTCDay()!==6){const z=(rand()-.5)*2;k*=(1+.0005+z*.010);n*=(1+.0008+z*.018+(rand()-.5)*.008);s*=(1+.0007+z*.022+(rand()-.5)*.012);y+=((rand()-.5)*.06-z*.01);o*=(1+z*.007+(rand()-.5)*.025);arr.push({date:now.toISOString().slice(0,10),kospi:k,ndx:n,sox:s,us30y:y,wti:o});}now.setUTCDate(now.getUTCDate()+1);}return arr;}
+function demoChart(base,seed){const rand=seeded(seed),out={};for(const [key,n] of Object.entries({'1D':55,'5D':65,'1M':66,'3M':90,'1Y':180})){let start=base*(.96+.05*rand());const a=[];for(let i=0;i<n;i++){start*=1+(rand()-.5)*.005;a.push(start)}a[a.length-1]=base;out[key]=a;}return out;}
+function setDemo(){state.runId++;state.mode='demo';state.updated=new Date().toISOString();const base={kospi:[3198.72,.61],k200f:[436.90,.75],ndx:[25184.25,-.42],sox:[6748.20,1.22],us30y:[4.765,-.28],wti:[72.56,-.83]};state.quotes={};state.charts={};for(const [i,d] of DEFINITIONS.entries()){const [val,p]=base[d.id];state.quotes[d.id]={value:val,pct:p,bp:d.rate?-.8:null,status:'demo',asof:state.updated,source:'가상 시세'};state.charts[d.id]=demoChart(val,2014+i*79);}state.latest={basis:null};state.flows={kospi:{foreign:-1542,institution:2085,retail:-543,unit:'억원',asof:state.updated,source:'모의'},k200f:{foreign:2920,institution:-1635,retail:-1285,unit:'계약',asof:state.updated,source:'모의'}};state.options={callVolume:113500,putVolume:140200,callOI:182000,putOI:221000,expiry:'예시 월물',scope:'전체 행사가(모의)',status:'demo',source:'가상 시세',asof:state.updated};state.daily=demoHistory();state.dailySource='demo';paint();$('connectMessage').textContent='데모 보기 중 · 실제 데이터는 전혀 사용하지 않아.';}
+function setEmpty(){state.runId++;state.mode='empty';state.updated=null;state.quotes={};state.flows={};state.options=null;state.latest={};state.charts={};state.daily=[];state.dailySource='none';clearInterval(state.timer);state.timer=null;paint();$('connectMessage').textContent='실시간 시세 연결 전입니다.';}
+function paint(){renderQuotes();renderFactors();renderOptions();if(state.selected)renderDetail();}
+function normalizeDaily(raw){if(!Array.isArray(raw))throw Error('daily rows 배열이 없어.');const seen=new Set();return raw.map(row=>{if(!row||typeof row.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.date)||new Date(row.date+'T00:00:00Z').toISOString().slice(0,10)!==row.date)throw Error('일자 형식 오류');if(seen.has(row.date))throw Error('중복 일자 '+row.date);seen.add(row.date);const x={date:row.date};for(const key of ['kospi','ndx','sox','us30y','wti']){const v=row[key];x[key]=v===''||v===null||v===undefined?null:Number(v);if(x[key]!==null&&!sane(x[key]))throw Error(key+' 값 오류');}return x;}).sort((a,b)=>a.date.localeCompare(b.date));}
+function parseCSV(text){const lines=text.trim().replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(lines.length<2)throw Error('헤더 및 데이터 필요');const cols=lines[0].split(',').map(s=>s.trim().toLowerCase());for(const c of ['date','kospi','ndx','sox','us30y','wti'])if(!cols.includes(c))throw Error('열 누락: '+c);const rows=lines.slice(1).map(line=>{const xs=line.split(',');const row={};cols.forEach((k,i)=>row[k]=(xs[i]||'').trim());return row;});return normalizeDaily(rows);}
+async function getJSON(path,abortMs=10000){const c=new AbortController(),timer=setTimeout(()=>c.abort(),abortMs);try{const resp=await fetch(state.gateway+path,{method:'GET',headers:{'Accept':'application/json',...(state.token?{'Authorization':'Bearer '+state.token}:{})},signal:c.signal,cache:'no-store'});if(!resp.ok)throw Error('HTTP '+resp.status);return await resp.json();}finally{clearTimeout(timer);}}
+function normalizePayload(payload){if(!payload||!payload.quotes||typeof payload.quotes!=='object')throw Error('quotes 객체가 없어.');const quotes={};for(const d of DEFINITIONS){const q=payload.quotes[d.id];if(!q)continue;const v=Number(q.value),p=q.pct===null||q.pct===undefined?null:Number(q.pct),bp=q.bp===null||q.bp===undefined?null:Number(q.bp);quotes[d.id]={value:sane(v)?v:null,pct:sane(p)?p:null,bp:sane(bp)?bp:null,status:String(q.status||'unknown'),asof:q.asof||null,source:String(q.source||'')};}
+ const flows={};for(const id of ['kospi','k200f']){const x=payload.flows?.[id];if(!x)continue;const v=k=>x[k]===null||x[k]===undefined?null:Number(x[k]);flows[id]={foreign:v('foreign'),institution:v('institution'),retail:v('retail'),unit:String(x.unit||''),asof:x.asof||null,source:String(x.source||'')};}
+ let options=null;const o=payload.options;if(o){const v=k=>o[k]===null||o[k]===undefined?null:Number(o[k]);options={callVolume:v('callVolume'),putVolume:v('putVolume'),callOI:v('callOI'),putOI:v('putOI'),expiry:String(o.expiry||''),scope:String(o.scope||''),status:String(o.status||''),source:String(o.source||''),asof:o.asof||null};}
+ return {quotes,flows,options,basis:sane(Number(payload.basis))&&payload.basis!==null?Number(payload.basis):null,updated:payload.updated||new Date().toISOString()};}
+async function connect(){let url=$('gateway').value.trim().replace(/\/+$/,'');if(!/^https:\/\/[^\s/]+/.test(url))return toast('HTTPS 중계 서버 주소를 입력해.');state.runId++;clearInterval(state.timer);state.timer=null;state.mode='empty';const run=state.runId;state.gateway=url;state.token=$('accessToken').value.trim();$('connectMessage').textContent='데이터 연결 중…';try{const data=normalizePayload(await getJSON('/api/v1/dashboard'));if(run!==state.runId)return;state.mode='live';state.quotes=data.quotes;state.flows=data.flows;state.options=data.options;state.latest={basis:data.basis};state.updated=data.updated;state.charts={};$('connectMessage').textContent='연결 성공 · 시세 5초마다 조회 · 데이터 수집은 별도 서버가 담당';paint();toast('데이터 연결 성공');await loadDaily();if(run!==state.runId||state.mode!=='live')return;state.timer=setInterval(poll,5000);}catch(e){if(run!==state.runId)return;state.mode='empty';$('connectMessage').textContent='연결 실패: '+e.message+' (중계 서버·CORS·인증을 확인해.)';paint();}}
+async function poll(){if(state.polling||state.mode!=='live'||document.visibilityState==='hidden')return;state.polling=true;const run=state.runId;try{const d=normalizePayload(await getJSON('/api/v1/dashboard',7000));if(run!==state.runId)return;state.quotes=d.quotes;state.flows=d.flows;state.options=d.options;state.latest={basis:d.basis};state.updated=d.updated;paint();}catch(e){if(run!==state.runId)return;$('connectMessage').textContent='갱신 오류: '+e.message;for(const q of Object.values(state.quotes))if(q.status==='live')q.status='delayed';paint();}finally{state.polling=false;}}
+async function loadDaily(){const run=state.runId;try{const raw=await getJSON('/api/v1/daily?limit=180');if(state.mode!=='live'||run!==state.runId)return;state.daily=normalizeDaily(raw.rows||raw);state.dailySource='api';renderFactors();}catch(e){if(state.mode!=='live'||run!==state.runId)return;state.daily=[];state.dailySource='none';renderFactors();$('factorMeta').textContent='일봉 API 미연결: '+e.message+' · CSV 가져오기도 가능';}}
+async function loadSeries(id,range){if(state.mode!=='live'||!findDef(id))return;const run=state.runId;try{const raw=await getJSON('/api/v1/series?symbol='+encodeURIComponent(id)+'&range='+range);if(run!==state.runId)return;const rows=raw.points||raw;const arr=Array.isArray(rows)?rows.map(p=>typeof p==='number'?p:Number(p.close??p.value)).filter(sane):[];state.charts[id]??={};state.charts[id][range]=arr;if(state.selected===id&&state.range===range)renderDetail();}catch(e){if(state.selected===id&&state.range===range)$('detailChart').innerHTML='<div style="display:grid;place-items:center;height:100%;font-size:12px;color:#92a9b8">차트 조회 실패: '+escapeHtml(e.message)+'</div>';}}
+function blobDownload(name,content,type){const b=new Blob([content],{type});const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+initGrid();setDemo();
+$('detailClose').addEventListener('click',closeDetail);$('detailCover').addEventListener('click',e=>{if(e.target===$('detailCover'))closeDetail()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});$('chartControls').addEventListener('click',e=>{const b=e.target.closest('button[data-range]');if(!b||!state.selected)return;state.range=b.dataset.range;for(const el of $('chartControls').children)el.classList.toggle('selected',el===b);renderDetail();if(state.mode==='live')loadSeries(state.selected,state.range);});
+for(const btn of document.querySelectorAll('.bottom button'))btn.addEventListener('click',()=>{document.getElementById(btn.dataset.target).scrollIntoView({behavior:'smooth'});document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('active',b===btn))});
+$('settingsTop').addEventListener('click',()=>$('settings').scrollIntoView({behavior:'smooth'}));$('refresh').addEventListener('click',()=>{if(state.mode==='live')poll();else if(state.mode==='demo')toast('데모 데이터: 실제 시세로 갱신되지 않아.');else toast('데이터를 먼저 연결해.')});$('connect').addEventListener('click',connect);$('demo').addEventListener('click',()=>{clearInterval(state.timer);state.timer=null;setDemo();toast('모의 데이터 표시')});$('empty').addEventListener('click',()=>{setEmpty();toast('미연결 화면으로 전환')});
+$('uploadCsv').addEventListener('click',()=>$('csvFile').click());$('csvFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{state.daily=parseCSV(await file.text());state.dailySource='csv';renderFactors();toast('CSV '+state.daily.length+'행을 불러왔어.');}catch(err){toast('CSV 오류: '+err.message)}finally{e.target.value='';}});
+$('downloadTemplate').addEventListener('click',()=>blobDownload('k200_daily_template.csv','date,kospi,ndx,sox,us30y,wti\n', 'text/csv;charset=utf-8'));
 </script>
-</body></html>
+</body>
+</html>
