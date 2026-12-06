@@ -119,7 +119,7 @@
     const result = data && regimes[data.regime];
     const level = data && confidence[data.confidence];
 
-    if (!result || !level) {
+    if (!Array.isArray(result) || typeof level !== "string") {
       value.textContent = "미판정";
       value.style.color = "#94a3b8";
       conf.textContent = "—";

@@ -122,7 +122,7 @@ const DEFINITIONS=[
  {id:'wti',label:'WTI 선물',sub:'NYMEX · 근월물',unit:'$/bbl',digits:2}
 ];
 const FAC=[{id:'ndx',name:'NASDAQ 100',units:'K200 %p / NDX 1%p'},{id:'sox',name:'필라델피아 반도체',units:'K200 %p / SOX 1%p'},{id:'us30y',name:'미국채 30년물',units:'K200 %p / 금리 1bp'},{id:'wti',name:'WTI 선물',units:'K200 %p / WTI 1%p'}];
-const state={factorFocus:'all',factorExpanded:null,factorWindow:60,mode:'demo',gateway:'',token:'',quotes:{},flows:{},options:null,daily:[],charts:{},latest:null,updated:null,selected:null,range:'1D',timer:null,polling:false,runId:0,dailySource:'none',dailyFetching:false,lastDailyAttempt:0,lastDailyFetch:0,dailyDayKey:'',closeRefreshKey:'',lastDashboardFetch:0};
+const state={factorFocus:'all',factorExpanded:null,factorWindow:60,mode:'demo',gateway:'',token:'',quotes:{},flows:{},options:null,daily:[],charts:{},latest:null,updated:null,selected:null,range:'1D',timer:null,polling:false,runId:0,dailySource:'none',dailyRequestRun:null,lastDailyAttempt:0,lastDailyFetch:0,dailyDayKey:'',closeRefreshKey:'',lastDashboardFetch:0};
 const sane=n=>typeof n==='number'&&Number.isFinite(n);
 const num=(n,d=2)=>sane(n)?n.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
 const signed=(n,d=2,suffix='')=>sane(n)?(n>0?'+':'')+num(n,d)+suffix:'—';
@@ -149,10 +149,10 @@ function pct(a,b){return sane(a)&&sane(b)&&b>0&&a>0?(a/b-1)*100:null;}
 // 이 코드는 날짜별 미국 시장 공표 시각 검증을 수행하지 않으므로, 중계 서버에서 시장 휴장일을 고려해 대응 관계를 확정해야 함.
 function observations(rows,id){
  const out=[];
- for(let i=2;i<rows.length;i++){
-  const t=rows[i],p=rows[i-1],o=rows[i-2];
+ for(let i=1;i<rows.length;i++){
+  const t=rows[i],p=rows[i-1];
   const y=pct(t.kospi200,p.kospi200);
-  const x=id==='us30y'?(sane(p.us30y)&&sane(o.us30y)?(p.us30y-o.us30y)*100:null):pct(p[id],o[id]);
+  const x=id==='us30y'?(sane(t.us30y)&&sane(p.us30y)?(t.us30y-p.us30y)*100:null):pct(t[id],p[id]);
   out.push({date:t.date,x,y,valid:sane(x)&&sane(y)});
  }
  return out;
@@ -276,7 +276,7 @@ function renderFactors(){
  const focus=state.factorFocus;
  $('factorTrend').innerHTML=chartSvg(FAC.map(f=>({color:FAC_COLORS[f.id],points:weekSamples(series[f.id]),opacity:focus==='all'||focus===f.id?1:.13})),{mode:'r',height:224,weekly:true});
  showTrendDetail(state.factorExpanded,series);
- const count=state.daily.length,required=windowN+2;
+ const count=state.daily.length,required=windowN+1;
  $('factorMeta').textContent=state.dailySource==='demo'?`모의 시계열 ${count}거래일 · 모든 계수·추세는 예시용`:
  state.dailySource==='csv'?`CSV ${count}개 날짜 · 유효 표본 ${windowN}쌍 필요 · 8주 추이는 추가 40거래일`:
  state.dailySource==='api'?`API 일봉 ${count}개 날짜 · 기준 KOSPI200 · 미국 전일 값 대응은 서버에서 확인 필요`:
@@ -341,19 +341,19 @@ function seeded(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;r
 function demoHistory(){const rand=seeded(54347),arr=[];let k=2670,n=16500,s=3100,y=4.25,o=73.2;const now=new Date('2026-03-02T00:00:00Z');while(arr.length<190){if(now.getUTCDay()!==0&&now.getUTCDay()!==6){const z=(rand()-.5)*2;k*=(1+.0005+z*.010);n*=(1+.0008+z*.018+(rand()-.5)*.008);s*=(1+.0007+z*.022+(rand()-.5)*.012);y+=((rand()-.5)*.06-z*.01);o*=(1+z*.007+(rand()-.5)*.025);arr.push({date:now.toISOString().slice(0,10),kospi200:k,ndx:n,sox:s,us30y:y,wti:o});}now.setUTCDate(now.getUTCDate()+1);}return arr;}
 function demoChart(base,seed){const rand=seeded(seed),out={};const now=Date.now();for(const [key,n] of Object.entries({'1D':55,'5D':65,'1M':66,'3M':90,'1Y':180})){let start=base*(.96+.05*rand());const minutes={'1D':5,'5D':45,'1M':240,'3M':1440,'1Y':2880}[key];const a=[];for(let i=0;i<n;i++){start*=1+(rand()-.5)*.005;a.push({t:new Date(now-(n-1-i)*minutes*60000).toISOString(),close:start})}a[a.length-1].close=base;out[key]=a;}return out;}
 function setDemo(){state.runId++;state.mode='demo';state.updated=new Date().toISOString();const base={kospi:[3198.72,.61],k200f:[436.90,.75],ndx:[25184.25,-.42],sox:[6748.20,1.22],us30y:[4.765,-.28],wti:[72.56,-.83]};state.quotes={};state.charts={};for(const [i,d] of DEFINITIONS.entries()){const [val,p]=base[d.id];state.quotes[d.id]={value:val,pct:p,bp:d.rate?-.8:null,status:'demo',asof:state.updated,source:'가상 시세'};state.charts[d.id]=demoChart(val,2014+i*79);}state.quotes.k200spot={value:434.15,pct:.63,bp:null,status:'demo',asof:state.updated,source:'가상 KOSPI200 현물'};state.latest={basis:null};state.flows={kospi:{foreign:-1542,institution:2085,retail:-543,unit:'억원',asof:state.updated,source:'모의'},k200f:{foreign:2920,institution:-1635,retail:-1285,unit:'계약',asof:state.updated,source:'모의'}};state.options={callVolume:113500,putVolume:140200,callOI:182000,putOI:221000,expiry:'예시 월물',scope:'전체 행사가(모의)',status:'demo',source:'가상 시세',asof:state.updated};state.daily=demoHistory();state.dailySource='demo';paint();$('connectMessage').textContent='데모 보기 중 · 실제 데이터는 전혀 사용하지 않아.';}
-function setEmpty(){state.runId++;state.mode='empty';state.updated=null;state.quotes={};state.flows={};state.options=null;state.latest={};state.charts={};state.daily=[];state.dailySource='none';clearInterval(state.timer);state.timer=null;paint();$('connectMessage').textContent='실시간 시세 연결 전입니다.';}
-function paint(){renderQuotes();renderOptions();renderFactors();if(state.selected)renderDetail();}
+function setEmpty(preserveCsv=false){state.runId++;state.mode='empty';state.updated=null;state.quotes={};state.flows={};state.options=null;state.latest={};state.charts={};if(!preserveCsv || state.dailySource!=='csv'){state.daily=[];state.dailySource='none';}clearInterval(state.timer);state.timer=null;paint();$('connectMessage').textContent='실시간 시세 연결 전입니다.';}
+function paint(){window.updateRegime?.(state.mode==='live'?state.latest?.regime:null);renderQuotes();renderOptions();renderFactors();if(state.selected)renderDetail();}
 function normalizeDaily(raw){if(!Array.isArray(raw))throw Error('daily rows 배열이 없어.');const seen=new Set();return raw.map(row=>{if(!row||typeof row.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.date)||new Date(row.date+'T00:00:00Z').toISOString().slice(0,10)!==row.date)throw Error('일자 형식 오류');if(seen.has(row.date))throw Error('중복 일자 '+row.date);seen.add(row.date);const x={date:row.date};for(const key of ['kospi200','ndx','sox','us30y','wti']){const v=row[key];x[key]=v===''||v===null||v===undefined?null:Number(v);if(x[key]!==null&&(!sane(x[key])||x[key]<=0))throw Error(key+' 값 오류: 양수 필요');}return x;}).sort((a,b)=>a.date.localeCompare(b.date));}
 function parseCSV(text){const lines=text.trim().replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(lines.length<2)throw Error('헤더 및 데이터 필요');const cols=lines[0].split(',').map(s=>s.trim().toLowerCase());for(const c of ['date','kospi200','ndx','sox','us30y','wti'])if(!cols.includes(c))throw Error('열 누락: '+c);const rows=lines.slice(1).map(line=>{const xs=line.split(',');const row={};cols.forEach((k,i)=>row[k]=(xs[i]||'').trim());return row;});return normalizeDaily(rows);}
 async function getJSON(path,abortMs=10000){const c=new AbortController(),timer=setTimeout(()=>c.abort(),abortMs);try{const resp=await fetch(state.gateway+path,{method:'GET',headers:{'Accept':'application/json',...(state.token?{'Authorization':'Bearer '+state.token}:{})},signal:c.signal,cache:'no-store'});if(!resp.ok)throw Error('HTTP '+resp.status);return await resp.json();}finally{clearTimeout(timer);}}
 function normalizePayload(payload){if(!payload||!payload.quotes||typeof payload.quotes!=='object')throw Error('quotes 객체가 없어.');const quotes={};for(const d of [...DEFINITIONS,{id:'k200spot'}]){const q=payload.quotes[d.id];if(!q)continue;const v=Number(q.value),p=q.pct===null||q.pct===undefined?null:Number(q.pct),bp=q.bp===null||q.bp===undefined?null:Number(q.bp);const ts=q.asof&&Number.isFinite(Date.parse(q.asof))?q.asof:null;quotes[d.id]={value:q.value!==null&&q.value!==undefined&&sane(v)&&v>0?v:null,pct:sane(p)?p:null,bp:sane(bp)?bp:null,status:ts&&Date.parse(ts)<=Date.now()+300000?String(q.status||'unknown'):'unknown',asof:ts,source:String(q.source||'')};}
  const flows={};for(const id of ['kospi','k200f']){const x=payload.flows?.[id];if(!x)continue;const v=k=>x[k]===null||x[k]===undefined?null:Number(x[k]);flows[id]={foreign:v('foreign'),institution:v('institution'),retail:v('retail'),unit:String(x.unit||''),asof:x.asof||null,source:String(x.source||'')};}
  let options=null;const o=payload.options;if(o){const v=k=>o[k]===null||o[k]===undefined?null:Number(o[k]);options={callVolume:v('callVolume'),putVolume:v('putVolume'),callOI:v('callOI'),putOI:v('putOI'),expiry:String(o.expiry||''),scope:String(o.scope||''),status:String(o.status||''),source:String(o.source||''),asof:o.asof||null};}
- return {quotes,flows,options,basis:sane(Number(payload.basis))&&payload.basis!==null?Number(payload.basis):null,updated:payload.updated&&Number.isFinite(Date.parse(payload.updated))?payload.updated:null};}
+ return {quotes,flows,options,regime:payload.regime,basis:sane(Number(payload.basis))&&payload.basis!==null?Number(payload.basis):null,updated:payload.updated&&Number.isFinite(Date.parse(payload.updated))?payload.updated:null};}
 function kstDayKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
 function kstClock(){return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());}
 async function refreshIfNeeded(force=false){
- if(state.mode!=='live'||state.dailySource==='csv'||state.dailyFetching)return;
+ if(state.mode!=='live'||state.dailySource==='csv'||state.dailyRequestRun===state.runId)return;
  const day=kstDayKey(),afterClose=kstClock()>='16:05';
  const newDay=state.dailyDayKey!==day,postClose=afterClose&&state.closeRefreshKey!==day;
  // API는 장 마감 확정 전 잠시 늦을 수 있으므로 일봉은 15분 간격으로 재검사
@@ -363,9 +363,28 @@ async function refreshIfNeeded(force=false){
   await loadDaily();
  }
 }
-async function connect(){let url=$('gateway').value.trim().replace(/\/+$/,'');if(!/^https:\/\/[^\s/]+/.test(url))return toast('HTTPS 중계 서버 주소를 입력해.');state.runId++;clearInterval(state.timer);state.timer=null;state.mode='empty';const run=state.runId;state.gateway=url;state.token=$('accessToken').value.trim();$('connectMessage').textContent='데이터 연결 중…';try{const data=normalizePayload(await getJSON('/api/v1/dashboard'));if(run!==state.runId)return;state.mode='live';state.quotes=data.quotes;state.flows=data.flows;state.options=data.options;state.latest={basis:data.basis};state.updated=data.updated;state.charts={};state.lastDashboardFetch=Date.now();$('connectMessage').textContent='연결 성공 · 시세 5초마다 조회 · 데이터 수집은 별도 서버가 담당';paint();toast('데이터 연결 성공');await loadDaily();if(run!==state.runId||state.mode!=='live')return;state.timer=setInterval(poll,5000);}catch(e){if(run!==state.runId)return;state.mode='empty';$('connectMessage').textContent='연결 실패: '+e.message+' (중계 서버·CORS·인증을 확인해.)';paint();}}
-async function poll(){if(state.polling||state.mode!=='live'||document.visibilityState==='hidden')return;state.polling=true;const run=state.runId;try{const d=normalizePayload(await getJSON('/api/v1/dashboard',7000));if(run!==state.runId)return;state.quotes=d.quotes;state.flows=d.flows;state.options=d.options;state.latest={basis:d.basis};state.updated=d.updated;state.lastDashboardFetch=Date.now();paint();refreshIfNeeded().catch(()=>{});}catch(e){if(run!==state.runId)return;$('connectMessage').textContent='갱신 오류: '+e.message;for(const q of Object.values(state.quotes))if(q.status==='live')q.status='delayed';paint();}finally{state.polling=false;}}
-async function loadDaily(){if(state.dailyFetching)return;state.dailyFetching=true;state.lastDailyAttempt=Date.now();const run=state.runId;try{const raw=await getJSON('/api/v1/daily?limit=430');if(state.mode!=='live'||run!==state.runId)return;state.daily=normalizeDaily(raw.rows||raw);state.dailySource='api';state.lastDailyFetch=Date.now();state.dailyDayKey=kstDayKey();renderFactors();}catch(e){if(state.mode!=='live'||run!==state.runId)return;if(state.dailySource!=='csv'){state.daily=[];state.dailySource='none';}renderFactors();$('factorMeta').textContent='일봉 API 오류: '+e.message+' · CSV를 불러오면 별도로 계산 가능';}}
+async function connect(){let url=$('gateway').value.trim().replace(/\/+$/,'');if(!/^https:\/\/[^\s/]+/.test(url))return toast('HTTPS 중계 서버 주소를 입력해.');setEmpty(true);const run=state.runId;state.gateway=url;state.token=$('accessToken').value.trim();$('connectMessage').textContent='데이터 연결 중…';try{const data=normalizePayload(await getJSON('/api/v1/dashboard'));if(run!==state.runId)return;state.mode='live';state.quotes=data.quotes;state.flows=data.flows;state.options=data.options;state.latest={basis:data.basis,regime:data.regime};state.updated=data.updated;state.charts={};state.lastDashboardFetch=Date.now();$('connectMessage').textContent='연결 성공 · 시세 5초마다 조회 · 데이터 수집은 별도 서버가 담당';paint();toast('데이터 연결 성공');await loadDaily();if(run!==state.runId||state.mode!=='live')return;state.timer=setInterval(poll,5000);}catch(e){if(run!==state.runId)return;state.mode='empty';$('connectMessage').textContent='연결 실패: '+e.message+' (중계 서버·CORS·인증을 확인해.)';paint();}}
+async function poll(){if(state.polling||state.mode!=='live'||document.visibilityState==='hidden')return;state.polling=true;const run=state.runId;try{const d=normalizePayload(await getJSON('/api/v1/dashboard',7000));if(run!==state.runId)return;state.quotes=d.quotes;state.flows=d.flows;state.options=d.options;state.latest={basis:d.basis,regime:d.regime};state.updated=d.updated;state.lastDashboardFetch=Date.now();paint();refreshIfNeeded().catch(()=>{});}catch(e){if(run!==state.runId)return;$('connectMessage').textContent='갱신 오류: '+e.message;for(const q of Object.values(state.quotes))if(q.status==='live')q.status='delayed';paint();}finally{state.polling=false;}}
+async function loadDaily(){
+ const run=state.runId;
+ if(state.mode!=='live'||state.dailySource==='csv'||state.dailyRequestRun===run)return;
+ state.dailyRequestRun=run;
+ state.lastDailyAttempt=Date.now();
+ try{
+  const raw=await getJSON('/api/v1/daily?limit=430');
+  if(run!==state.runId||state.dailySource==='csv')return;
+  state.daily=normalizeDaily(raw.rows||raw);
+  state.dailySource='api';
+  state.lastDailyFetch=Date.now();
+  state.dailyDayKey=kstDayKey();
+  renderFactors();
+ }catch(e){
+  if(run!==state.runId||state.dailySource==='csv')return;
+  $('factorMeta').textContent='일봉 API 오류: '+e.message+' · CSV를 불러오면 별도로 계산 가능';
+ }finally{
+  if(state.dailyRequestRun===run)state.dailyRequestRun=null;
+ }
+}
 async function loadSeries(id,range){if(state.mode!=='live'||!findDef(id))return;const run=state.runId;
  try{const raw=await getJSON('/api/v1/series?symbol='+encodeURIComponent(id)+'&range='+range);if(run!==state.runId)return;
  const rows=raw.points||raw;
