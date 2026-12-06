@@ -131,7 +131,8 @@ const tFormat=t=>{if(!t)return '시간 미확인'; const d=new Date(t);return !N
 const latestValid=arr=>arr.filter(sane).at(-1);
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toast._timer);toast._timer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
-function badge(q){if(state.mode==='demo')return {text:'모의',cls:'demo'};if(!q||!sane(q.value))return{text:'미연결',cls:''};const age=q.asof?Date.now()-new Date(q.asof).getTime():Infinity;const status=q.status;
+function mockDashboard(){return state.mode==='live'&&state.latest?.dataMode==='mock';}
+function badge(q){if(state.mode==='demo')return {text:'모의',cls:'demo'};if(!q||!sane(q.value))return{text:'미연결',cls:''};if(mockDashboard())return {text:'모의',cls:'demo'};const age=q.asof?Date.now()-new Date(q.asof).getTime():Infinity;const status=q.status;
  if(status==='live'&&age>=0&&age<15000)return{text:'실시간',cls:'live'};
  if(status==='prior_close')return{text:'전일마감',cls:'prior'};
  if(status==='closed')return{text:'장마감',cls:'prior'};
@@ -142,8 +143,8 @@ function priceChange(q,def){if(!q)return '전일 대비 —';if(def.rate)return 
 function initGrid(){for(const d of DEFINITIONS){const b=document.createElement('button');b.type='button';b.className='quote'+(d.id==='kospi'||d.id==='k200f'?' featured':'');b.dataset.symbol=d.id;b.innerHTML=`<div class="quote-head"><span class="quote-name">${escapeHtml(d.label)}</span><span class="status" id="tag-${d.id}">—</span></div><div class="quote-value" id="val-${d.id}">—</div><div class="quote-change" id="chg-${d.id}">전일 대비 —</div><div class="quote-foot"><span class="quote-time" id="time-${d.id}">—</span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="m9 5 7 7-7 7"/></svg></div>`;b.addEventListener('click',()=>showDetail(d.id));$('marketGrid').append(b);}}
 function renderQuotes(){for(const d of DEFINITIONS){const q=state.quotes[d.id]||null, b=badge(q);$('tag-'+d.id).textContent=b.text;$('tag-'+d.id).className='status '+b.cls;$('val-'+d.id).textContent=quoteValue(q,d);$('chg-'+d.id).textContent=priceChange(q,d);$('chg-'+d.id).className='quote-change '+(q&&sane(d.rate?q.bp:q.pct)?(d.rate?q.bp:q.pct)>0?'up':(d.rate?q.bp:q.pct)<0?'down':'flat':'flat');$('time-'+d.id).textContent=q?(q.source||'출처 미확인')+' · '+tFormat(q.asof):'데이터 없음';}
  $('lastUpdate').textContent=state.updated?'갱신 '+tFormat(state.updated):'갱신 전';
- const demo=state.mode==='demo', live=state.mode==='live';$('banner').className='banner'+(live?' is-live':'');$('banner').innerHTML=demo?'<strong>DEMO</strong><span>모든 시세와 통계는 예시용 가상 수치입니다. 실거래 자료가 아닙니다.</span>':live?'<strong>CONNECTED</strong><span>연결된 데이터 소스를 사용합니다. 각 카드의 시점·지연 여부를 확인하세요.</span>':'<strong>OFFLINE</strong><span>데이터 연결 전입니다. 실측 자료를 연결하거나 데모를 선택하세요.</span>';
- $('summary').textContent=demo?'모의 데이터 · 시장 전체 가상 데이터':live?'조회 전용 데이터 API · 지표별 갱신 시점 확인':'데이터 소스 미연결';}
+ const demo=state.mode==='demo', live=state.mode==='live';$('banner').className='banner'+(live?' is-live':'');$('banner').innerHTML=demo?'<strong>DEMO</strong><span>모든 시세와 통계는 예시용 가상 수치입니다. 실거래 자료가 아닙니다.</span>':mockDashboard()?'<strong>CONNECTED · 모의</strong><span>FIA 서버에서 모의 시세·수급·장세를 받고 있습니다.</span>':live?'<strong>CONNECTED</strong><span>연결된 데이터 소스를 사용합니다. 각 카드의 시점·지연 여부를 확인하세요.</span>':'<strong>OFFLINE</strong><span>데이터 연결 전입니다. 실측 자료를 연결하거나 데모를 선택하세요.</span>';
+ $('summary').textContent=demo?'모의 데이터 · 시장 전체 가상 데이터':mockDashboard()?'FIA 서버 연결 · 모의 데이터':live?'조회 전용 데이터 API · 지표별 갱신 시점 확인':'데이터 소스 미연결';}
 function pct(a,b){return sane(a)&&sane(b)&&b>0&&a>0?(a/b-1)*100:null;}
 // 입력 rows: 각 KR 거래일(정렬된 date)에 대응하는 KOSPI200 종가와, 그 전에 확정된 미국 전일 종가.
 // 이 코드는 날짜별 미국 시장 공표 시각 검증을 수행하지 않으므로, 중계 서버에서 시장 휴장일을 고려해 대응 관계를 확정해야 함.
@@ -333,7 +334,7 @@ function flowBlock(id){const flow=state.flows[id];if(!flow||!['foreign','institu
 async function showDetail(id){state.selected=id;state.range='1D';$('detailCover').classList.add('open');document.body.style.overflow='hidden';for(const b of $('chartControls').querySelectorAll('button'))b.classList.toggle('selected',b.dataset.range==='1D');renderDetail();if(state.mode==='live')await loadSeries(id,'1D');}
 function renderDetail(){const d=findDef(state.selected);if(!d)return;const q=state.quotes[d.id];$('detailTitle').textContent=d.label;$('detailSub').textContent=d.sub;
  $('detailPrice').textContent=quoteValue(q,d);$('detailChange').textContent=priceChange(q,d);$('detailChange').className='quote-change '+(q&&sane(d.rate?q.bp:q.pct)?(d.rate?q.bp:q.pct)>0?'up':(d.rate?q.bp:q.pct)<0?'down':'flat':'flat');
- $('detailSource').textContent=(state.mode==='demo'?'[모의] ':'' )+(q?.source||'데이터 미연결')+' · '+tFormat(q?.asof);
+ $('detailSource').textContent=(state.mode==='demo'||mockDashboard()?'[모의] ':'' )+(q?.source||'데이터 미연결')+' · '+tFormat(q?.asof);
  const arr=state.charts[d.id]?.[state.range]||[];$('detailChart').innerHTML=lineSVG(arr,d.rate);$('flowBlock').innerHTML=d.flow?flowBlock(d.id):'<div class="flowfoot">이 지표는 차트 조회만 제공해.</div>';
 }
 function closeDetail(){state.selected=null;$('detailCover').classList.remove('open');document.body.style.overflow='';}
@@ -349,11 +350,11 @@ async function getJSON(path,abortMs=10000){const c=new AbortController(),timer=s
 function normalizePayload(payload){if(!payload||!payload.quotes||typeof payload.quotes!=='object')throw Error('quotes 객체가 없어.');const quotes={};for(const d of [...DEFINITIONS,{id:'k200spot'}]){const q=payload.quotes[d.id];if(!q)continue;const v=Number(q.value),p=q.pct===null||q.pct===undefined?null:Number(q.pct),bp=q.bp===null||q.bp===undefined?null:Number(q.bp);const ts=q.asof&&Number.isFinite(Date.parse(q.asof))?q.asof:null;quotes[d.id]={value:q.value!==null&&q.value!==undefined&&sane(v)&&v>0?v:null,pct:sane(p)?p:null,bp:sane(bp)?bp:null,status:ts&&Date.parse(ts)<=Date.now()+300000?String(q.status||'unknown'):'unknown',asof:ts,source:String(q.source||'')};}
  const flows={};for(const id of ['kospi','k200f']){const x=payload.flows?.[id];if(!x)continue;const v=k=>x[k]===null||x[k]===undefined?null:Number(x[k]);flows[id]={foreign:v('foreign'),institution:v('institution'),retail:v('retail'),unit:String(x.unit||''),asof:x.asof||null,source:String(x.source||'')};}
  let options=null;const o=payload.options;if(o){const v=k=>o[k]===null||o[k]===undefined?null:Number(o[k]);options={callVolume:v('callVolume'),putVolume:v('putVolume'),callOI:v('callOI'),putOI:v('putOI'),expiry:String(o.expiry||''),scope:String(o.scope||''),status:String(o.status||''),source:String(o.source||''),asof:o.asof||null};}
- return {quotes,flows,options,regime:payload.regime,basis:sane(Number(payload.basis))&&payload.basis!==null?Number(payload.basis):null,updated:payload.updated&&Number.isFinite(Date.parse(payload.updated))?payload.updated:null};}
+ return {quotes,flows,options,dataMode:payload.dataMode,regime:payload.regime,basis:sane(Number(payload.basis))&&payload.basis!==null?Number(payload.basis):null,updated:payload.updated&&Number.isFinite(Date.parse(payload.updated))?payload.updated:null};}
 function kstDayKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
 function kstClock(){return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());}
 async function refreshIfNeeded(force=false){
- if(state.mode!=='live'||state.dailySource==='csv'||state.dailyRequestRun===state.runId)return;
+ if(mockDashboard()||state.mode!=='live'||state.dailySource==='csv'||state.dailyRequestRun===state.runId)return;
  const day=kstDayKey(),afterClose=kstClock()>='16:05';
  const newDay=state.dailyDayKey!==day,postClose=afterClose&&state.closeRefreshKey!==day;
  // API는 장 마감 확정 전 잠시 늦을 수 있으므로 일봉은 15분 간격으로 재검사
@@ -363,11 +364,18 @@ async function refreshIfNeeded(force=false){
   await loadDaily();
  }
 }
-async function connect(){let url=$('gateway').value.trim().replace(/\/+$/,'');if(!/^https:\/\/[^\s/]+/.test(url))return toast('HTTPS 중계 서버 주소를 입력해.');setEmpty(true);const run=state.runId;state.gateway=url;state.token=$('accessToken').value.trim();$('connectMessage').textContent='데이터 연결 중…';try{const data=normalizePayload(await getJSON('/api/v1/dashboard'));if(run!==state.runId)return;state.mode='live';state.quotes=data.quotes;state.flows=data.flows;state.options=data.options;state.latest={basis:data.basis,regime:data.regime};state.updated=data.updated;state.charts={};state.lastDashboardFetch=Date.now();$('connectMessage').textContent='연결 성공 · 시세 5초마다 조회 · 데이터 수집은 별도 서버가 담당';paint();toast('데이터 연결 성공');await loadDaily();if(run!==state.runId||state.mode!=='live')return;state.timer=setInterval(poll,5000);}catch(e){if(run!==state.runId)return;state.mode='empty';$('connectMessage').textContent='연결 실패: '+e.message+' (중계 서버·CORS·인증을 확인해.)';paint();}}
-async function poll(){if(state.polling||state.mode!=='live'||document.visibilityState==='hidden')return;state.polling=true;const run=state.runId;try{const d=normalizePayload(await getJSON('/api/v1/dashboard',7000));if(run!==state.runId)return;state.quotes=d.quotes;state.flows=d.flows;state.options=d.options;state.latest={basis:d.basis,regime:d.regime};state.updated=d.updated;state.lastDashboardFetch=Date.now();paint();refreshIfNeeded().catch(()=>{});}catch(e){if(run!==state.runId)return;$('connectMessage').textContent='갱신 오류: '+e.message;for(const q of Object.values(state.quotes))if(q.status==='live')q.status='delayed';paint();}finally{state.polling=false;}}
+function validGateway(value){
+ try{
+  const url=new URL(value);
+  return url.protocol==='https:' ||
+   (url.protocol==='http:' && ['localhost','127.0.0.1','[::1]'].includes(url.hostname));
+ }catch{return false;}
+}
+async function connect(){let url=$('gateway').value.trim().replace(/\/+$/,'');if(!validGateway(url))return toast('HTTPS 주소 또는 로컬 모의 서버 주소를 입력해.');setEmpty(true);const run=state.runId;state.gateway=url;state.token=url.startsWith('http:')?'':$('accessToken').value.trim();$('connectMessage').textContent='데이터 연결 중…';try{const data=normalizePayload(await getJSON('/api/v1/dashboard'));if(run!==state.runId)return;state.mode='live';state.quotes=data.quotes;state.flows=data.flows;state.options=data.options;state.latest={basis:data.basis,regime:data.regime,dataMode:data.dataMode};state.updated=data.updated;state.charts={};state.lastDashboardFetch=Date.now();$('connectMessage').textContent='연결 성공 · 시세 5초마다 조회 · 데이터 수집은 별도 서버가 담당';paint();toast('데이터 연결 성공');await loadDaily();if(run!==state.runId||state.mode!=='live')return;state.timer=setInterval(poll,5000);}catch(e){if(run!==state.runId)return;state.mode='empty';$('connectMessage').textContent='연결 실패: '+e.message+' (중계 서버·CORS·인증을 확인해.)';paint();}}
+async function poll(){if(state.polling||state.mode!=='live'||document.visibilityState==='hidden')return;state.polling=true;const run=state.runId;try{const d=normalizePayload(await getJSON('/api/v1/dashboard',7000));if(run!==state.runId)return;state.quotes=d.quotes;state.flows=d.flows;state.options=d.options;state.latest={basis:d.basis,regime:d.regime,dataMode:d.dataMode};state.updated=d.updated;state.lastDashboardFetch=Date.now();paint();refreshIfNeeded().catch(()=>{});}catch(e){if(run!==state.runId)return;$('connectMessage').textContent='갱신 오류: '+e.message;for(const q of Object.values(state.quotes))if(q.status==='live')q.status='delayed';paint();}finally{state.polling=false;}}
 async function loadDaily(){
  const run=state.runId;
- if(state.mode!=='live'||state.dailySource==='csv'||state.dailyRequestRun===run)return;
+ if(mockDashboard()||state.mode!=='live'||state.dailySource==='csv'||state.dailyRequestRun===run)return;
  state.dailyRequestRun=run;
  state.lastDailyAttempt=Date.now();
  try{
@@ -385,7 +393,7 @@ async function loadDaily(){
   if(state.dailyRequestRun===run)state.dailyRequestRun=null;
  }
 }
-async function loadSeries(id,range){if(state.mode!=='live'||!findDef(id))return;const run=state.runId;
+async function loadSeries(id,range){if(mockDashboard()||state.mode!=='live'||!findDef(id))return;const run=state.runId;
  try{const raw=await getJSON('/api/v1/series?symbol='+encodeURIComponent(id)+'&range='+range);if(run!==state.runId)return;
  const rows=raw.points||raw;
  const arr=Array.isArray(rows)?rows.map(p=>{
