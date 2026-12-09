@@ -10,7 +10,7 @@
   const validRegime = v => v === null || ['bullish','sideways','bearish'].includes(v);
   const prob = v => v === null || typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1;
   const hash = v => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
-  const instant = v => typeof v === 'string' && /(?:Z|[+-]\d\d:\d\d)$/.test(v) && Number.isFinite(Date.parse(v));
+  const {instant,time,validatePrediction,id:validId}=FiaContract;
   const yes = v => v === null ? '미확인' : v === true ? '예' : '아니오';
   const pct = v => v === null ? '—' : (100*v).toFixed(1)+'%';
   const own = (obj,key) => Object.prototype.hasOwnProperty.call(obj,key);
@@ -18,13 +18,15 @@
   const stamp = v => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(v))+' KST';
   let data = null, index = 0, loadId = 0;
   function validate(d) {
-    if (!d || d.schema_version !== 'fia.market_preview.export.v1' || d.data_mode !== 'research' || d.research_only !== true || d.horizon !== 1 || typeof d.target_id !== 'string' || !hash(d.prediction_run_id) || !instant(d.as_of) || !hash(d.csv_sha256) || !Array.isArray(d.rows) || d.row_count !== d.rows.length || !d.rows.length || d.rows.length > 50000) throw Error('지원하지 않는 연구용 산출물 또는 빈 데이터입니다.');
-    let previous = -Infinity, keys = null;
+    if (!d || d.schema_version !== 'fia.market_preview.export.v1' || d.data_mode !== 'research' || d.research_only !== true || d.horizon !== 1 || !validId(d.target_id) || !hash(d.prediction_run_id) || !instant(d.as_of) || !hash(d.csv_sha256) || !Array.isArray(d.rows) || d.row_count !== d.rows.length || !d.rows.length || d.rows.length > 50000) throw Error('지원하지 않는 연구용 산출물 또는 빈 데이터입니다.');
+    let previous = -Infinity, keys = null; const seen=new Set();
     for (const r of d.rows) {
-      if (!r || r.schema_version !== 'fia.market_output.v2' || r.data_mode !== 'research' || r.target_id !== d.target_id || r.horizon !== 1 || r.prediction_run_id !== d.prediction_run_id || !instant(r.decision_at) || Date.parse(r.decision_at) <= previous || Date.parse(r.decision_at) > Date.parse(d.as_of) || ![-1,1,null].includes(r.direction) || !prob(r.effective_probability) || !prob(r.relative_percentile) || !own(grade,r.absolute_grade) || !own(source,r.probability_source) || !validRegime(r.regime) || !validRegime(r.research_regime_candidate) || !own(risk,r.risk) || !own(grade,r.regime_predictability) || !['evaluated','unavailable','not_requested','no_matching_cutoff'].includes(r.regime_status) || (r.regime_status === 'evaluated') !== (r.regime !== null) || !['unavailable','unapproved_candidate'].includes(r.research_regime_status) || (r.research_regime_status === 'unapproved_candidate') !== (r.research_regime_candidate !== null) || ![true,false,null].includes(r.regime_forced_low) || ![true,false,null].includes(r.regime_review) || ![true,false,null].includes(r.regime_transition_pending) || ![true,false,null].includes(r.regime_transition_evidence_confirmed) || !hash(r.record_id) || !hash(r.combined_content_id) || !hash(r.preview_content_id)) throw Error('레코드 형식 또는 시간 순서가 잘못되었습니다.');
-      previous = Date.parse(r.decision_at);
+      if (!r || r.schema_version !== 'fia.market_output.v2' || r.data_mode !== 'research' || r.target_id !== d.target_id || r.horizon !== 1 || r.prediction_run_id !== d.prediction_run_id || !instant(r.decision_at) || time(r.decision_at) <= previous || time(r.decision_at) > time(d.as_of) || ![-1,1,null].includes(r.direction) || !prob(r.effective_probability) || !prob(r.relative_percentile) || !own(grade,r.absolute_grade) || !own(source,r.probability_source) || !validRegime(r.regime) || !validRegime(r.research_regime_candidate) || !own(risk,r.risk) || !own(grade,r.regime_predictability) || !['evaluated','unavailable','not_requested','no_matching_cutoff'].includes(r.regime_status) || (r.regime_status === 'evaluated') !== (r.regime !== null) || !['unavailable','unapproved_candidate'].includes(r.research_regime_status) || (r.research_regime_status === 'unapproved_candidate') !== (r.research_regime_candidate !== null) || ![true,false,null].includes(r.regime_forced_low) || ![true,false,null].includes(r.regime_review) || ![true,false,null].includes(r.regime_transition_pending) || ![true,false,null].includes(r.regime_transition_evidence_confirmed) || !hash(r.record_id) || !hash(r.combined_content_id) || !hash(r.preview_content_id)) throw Error('레코드 형식 또는 시간 순서가 잘못되었습니다.');
+      if(seen.has(r.record_id))throw Error('중복 예측 기록');
+      seen.add(r.record_id);validatePrediction(r);
+      previous = time(r.decision_at);
       const weights = Object.keys(r).filter(k => k.startsWith('weight:')).sort();
-      if (!weights.length || weights.some(k => typeof r[k] !== 'number' || !Number.isFinite(r[k]) || r[k]<0 || r[k]>1+1e-9) || (keys && JSON.stringify(keys)!==JSON.stringify(weights))) throw Error('팩터 가중치 형식 오류');
+      if (!weights.length || weights.some(k=>!validId(k.slice(7))) || weights.some(k => typeof r[k] !== 'number' || !Number.isFinite(r[k]) || r[k]<0 || r[k]>1+1e-9) || (keys && JSON.stringify(keys)!==JSON.stringify(weights))) throw Error('팩터 가중치 형식 오류');
       const total = weights.reduce((sum,k)=>sum+r[k],0);
       if (Math.abs(total-1)>1e-9 && !(r.direction===null && total===0)) throw Error('팩터 가중치 합계 오류');
       keys=weights;
@@ -257,7 +259,7 @@
       const track=document.createElement('div');track.className='track';const fill=document.createElement('div');fill.className='fill';fill.style.width=Math.min(100,100*r[k])+'%';track.append(fill);
       const val=document.createElement('span');val.className='value';val.textContent=pct(r[k]);row.append(name,track,val);factors.append(row);
     });
-    set('ids',['Prediction run: '+r.prediction_run_id,'Record: '+r.record_id,'Combined: '+r.combined_content_id,'Preview: '+r.preview_content_id,'CSV SHA-256 (미검증): '+data.csv_sha256].join(' | '),'ids');
+    set('ids',['Prediction run: '+r.prediction_run_id,'Record: '+r.record_id,'Combined: '+r.combined_content_id,'Preview: '+r.preview_content_id,'CSV SHA-256 ('+(researchPackage?'검증':'미검증')+'): '+data.csv_sha256].join(' | '),'ids');
     chart();
     factorHistory();
     renderPerformance();
