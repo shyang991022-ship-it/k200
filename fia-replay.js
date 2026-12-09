@@ -1,0 +1,85 @@
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const set = (id, value, cls = '') => { $(id).textContent = value; $(id).className = cls; };
+  const regime = {bullish:'상승장', sideways:'횡보장', bearish:'하락장'};
+  const grade = {high:'상',medium:'중',low:'하',unknown:'미확인'};
+  const risk = {normal:'정상',caution:'주의',defensive:'방어',unknown:'미확인'};
+  const status = {not_requested:'미요청', unavailable:'판정 없음', no_matching_cutoff:'동일 시점 판정 없음', evaluated:'평가 기록 있음', unapproved_candidate:'연구용 미승인'};
+  const source = {legacy:'기존 모델',augmented:'증강 모델',unavailable:'확률 미산출'};
+  const validRegime = v => v === null || ['bullish','sideways','bearish'].includes(v);
+  const prob = v => v === null || typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1;
+  const hash = v => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
+  const instant = v => typeof v === 'string' && /(?:Z|[+-]\d\d:\d\d)$/.test(v) && Number.isFinite(Date.parse(v));
+  const yes = v => v === null ? '미확인' : v === true ? '예' : '아니오';
+  const pct = v => v === null ? '—' : (100*v).toFixed(1)+'%';
+  const own = (obj,key) => Object.prototype.hasOwnProperty.call(obj,key);
+  const label = (obj,key) => own(obj,key) ? obj[key] : '미확인';
+  const stamp = v => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(v))+' KST';
+  let data = null, index = 0, loadId = 0;
+  function validate(d) {
+    if (!d || d.schema_version !== 'fia.market_preview.export.v1' || d.data_mode !== 'research' || d.research_only !== true || d.horizon !== 1 || typeof d.target_id !== 'string' || !hash(d.prediction_run_id) || !instant(d.as_of) || !hash(d.csv_sha256) || !Array.isArray(d.rows) || d.row_count !== d.rows.length || !d.rows.length || d.rows.length > 50000) throw Error('지원하지 않는 연구용 산출물 또는 빈 데이터입니다.');
+    let previous = -Infinity, keys = null;
+    for (const r of d.rows) {
+      if (!r || r.schema_version !== 'fia.market_output.v2' || r.data_mode !== 'research' || r.target_id !== d.target_id || r.horizon !== 1 || r.prediction_run_id !== d.prediction_run_id || !instant(r.decision_at) || Date.parse(r.decision_at) <= previous || Date.parse(r.decision_at) > Date.parse(d.as_of) || ![-1,1,null].includes(r.direction) || !prob(r.effective_probability) || !prob(r.relative_percentile) || !own(grade,r.absolute_grade) || !own(source,r.probability_source) || !validRegime(r.regime) || !validRegime(r.research_regime_candidate) || !own(risk,r.risk) || !own(grade,r.regime_predictability) || !['evaluated','unavailable','not_requested','no_matching_cutoff'].includes(r.regime_status) || (r.regime_status === 'evaluated') !== (r.regime !== null) || !['unavailable','unapproved_candidate'].includes(r.research_regime_status) || (r.research_regime_status === 'unapproved_candidate') !== (r.research_regime_candidate !== null) || ![true,false,null].includes(r.regime_forced_low) || ![true,false,null].includes(r.regime_review) || ![true,false,null].includes(r.regime_transition_pending) || ![true,false,null].includes(r.regime_transition_evidence_confirmed) || !hash(r.record_id) || !hash(r.combined_content_id) || !hash(r.preview_content_id)) throw Error('레코드 형식 또는 시간 순서가 잘못되었습니다.');
+      previous = Date.parse(r.decision_at);
+      const weights = Object.keys(r).filter(k => k.startsWith('weight:')).sort();
+      if (!weights.length || weights.some(k => typeof r[k] !== 'number' || !Number.isFinite(r[k]) || r[k]<0 || r[k]>1+1e-9) || (keys && JSON.stringify(keys)!==JSON.stringify(weights))) throw Error('팩터 가중치 형식 오류');
+      const total = weights.reduce((sum,k)=>sum+r[k],0);
+      if (Math.abs(total-1)>1e-9 && !(r.direction===null && total===0)) throw Error('팩터 가중치 합계 오류');
+      keys=weights;
+    }
+    return d;
+  }
+  function chart() {
+    const svg=$('history'), ns='http://www.w3.org/2000/svg', rows=data.rows.slice(Math.max(0,index-119),index+1);
+    svg.replaceChildren();
+    const add=(tag,attrs)=>{const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);svg.append(node);return node;};
+    const colors={bullish:'#65d8b9',bearish:'#f18b9d',sideways:'#e9c587'};
+    const w=552/rows.length, x=i=>40+w*(i+.5), y=p=>10+110*(1-p);
+    rows.forEach((r,i)=>add('rect',{x:40+w*i,y:10,width:w,height:110,fill:label(colors,r.research_regime_candidate)==='미확인'?'#64748b':colors[r.research_regime_candidate],opacity:.18}));
+    for(const p of [0,.5,1]) {add('line',{x1:40,x2:592,y1:y(p),y2:y(p),stroke:'#7890a4','stroke-opacity':.35});const t=add('text',{x:2,y:y(p)+4,fill:'#9aafc0','font-size':10});t.textContent=Math.round(100*p)+'%';}
+    let last=null;
+    rows.forEach((r,i)=>{const p=r.effective_probability;if(p===null){last=null;return;}if(last!==null)add('line',{x1:x(last.i),y1:y(last.p),x2:x(i),y2:y(p),stroke:'#eef4fb','stroke-width':1.7});add('circle',{cx:x(i),cy:y(p),r:rows.length>30?1:2,fill:'#eef4fb'});last={i,p};});
+  }
+  function render(i) {
+    if(!data)return;
+    index=Math.max(0,Math.min(data.rows.length-1,Number(i)));
+    const r=data.rows[index];
+    $('date').value=String(index);$('slider').value=String(index);$('prev').disabled=index===0;$('next').disabled=index===data.rows.length-1;
+    set('position',(index+1)+' / '+data.rows.length+' · '+stamp(r.decision_at));
+    set('scope',data.target_id+' · 데이터 컷오프 '+stamp(data.as_of),'muted');
+    const cls=v=>v==='bullish'?'up':v==='bearish'?'down':v==='sideways'?'flat':'';
+    set('candidate',label(regime,r.research_regime_candidate),cls(r.research_regime_candidate));
+    set('candidateStatus',label(status,r.research_regime_status),'muted');
+    set('direction',r.direction===1?'상승':r.direction===-1?'하락':'판단 유보',r.direction===1?'up':r.direction===-1?'down':'');
+    set('probability',pct(r.effective_probability));set('source',label(source,r.probability_source),'muted');
+    set('grade',label(grade,r.absolute_grade));set('relative','상대 백분위 '+pct(r.relative_percentile),'muted');
+    set('regime',label(regime,r.regime),cls(r.regime));set('regimeStatus',label(status,r.regime_status),'muted');
+    set('risk',label(risk,r.risk));set('predictability',label(grade,r.regime_predictability));
+    set('forced',yes(r.regime_forced_low)+' / '+yes(r.regime_review));set('transition','전환 증거 확인: '+yes(r.regime_transition_evidence_confirmed)+' · 전환 대기: '+yes(r.regime_transition_pending),'muted');
+    const factors=$('factors');factors.replaceChildren();
+    Object.keys(r).filter(k=>k.startsWith('weight:')).sort((a,b)=>r[b]-r[a]||a.localeCompare(b)).forEach(k=>{
+      const row=document.createElement('div');row.className='factor';const name=document.createElement('span');name.textContent=k.slice(7);
+      const track=document.createElement('div');track.className='track';const fill=document.createElement('div');fill.className='fill';fill.style.width=Math.min(100,100*r[k])+'%';track.append(fill);
+      const val=document.createElement('span');val.className='value';val.textContent=pct(r[k]);row.append(name,track,val);factors.append(row);
+    });
+    set('ids',['Prediction run: '+r.prediction_run_id,'Record: '+r.record_id,'Combined: '+r.combined_content_id,'Preview: '+r.preview_content_id,'CSV SHA-256 (미검증): '+data.csv_sha256].join(' | '),'ids');
+    chart();
+  }
+  $('file').addEventListener('change',async e=>{
+    const current=++loadId;data=null;$('dashboard').hidden=true;
+    const file=e.target.files[0];if(!file){set('status','파일을 선택하세요.');return;}
+    try{
+      if(file.size>50*1024*1024)throw Error('50MB 이하의 JSON 파일만 지원합니다.');
+      const parsed=validate(JSON.parse(await file.text()));
+      if(current!==loadId)return;
+      data=parsed;const select=$('date');select.replaceChildren();const fragment=document.createDocumentFragment();
+      data.rows.forEach((r,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=stamp(r.decision_at);fragment.append(opt);});
+      select.append(fragment);$('slider').max=String(data.rows.length-1);$('dashboard').hidden=false;
+      set('status',data.rows.length+'개 연구 레코드 로드 완료 (형식 확인, 출처 미검증)');render(data.rows.length-1);
+    }catch(err){if(current===loadId){data=null;$('dashboard').hidden=true;set('status','불러오기 실패: '+err.message);}}
+  });
+  $('date').addEventListener('change',e=>render(e.target.value));$('slider').addEventListener('input',e=>render(e.target.value));
+  $('prev').addEventListener('click',()=>render(index-1));$('next').addEventListener('click',()=>render(index+1));
+})();
