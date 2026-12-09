@@ -4,10 +4,10 @@
   if(typeof module==='object' && module.exports) module.exports=api;
   else root.FiaFactorDiagnostics=api;
 })(typeof globalThis==='object'?globalThis:this,function(){
+  const {time,instant}=typeof module==='object'&&module.exports?require('./fia-contract.js'):globalThis.FiaContract;
   const states=['reversal','breakdown','formation','strengthening','weakening','stable','weak'];
   const number=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo-1e-9&&v<=hi+1e-9;
-  const instant=v=>typeof v==='string'&&/(?:Z|[+-]\d\d:\d\d)$/.test(v)&&Number.isFinite(Date.parse(v));
-  const equalTime=(a,b)=>instant(a)&&instant(b)&&Date.parse(a)===Date.parse(b);
+  const equalTime=(a,b)=>instant(a)&&instant(b)&&time(a)===time(b);
   const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   function validate(d,base){
     if(!base||!d||d.schema_version!=='fia.factor_diagnostics.export.v1'||d.data_mode!=='research'||d.research_only!==true||d.horizon!==1||d.target_id!==base.target_id||d.prediction_run_id!==base.prediction_run_id||!equalTime(d.as_of,base.as_of)||!Array.isArray(d.rows)||d.row_count!==d.rows.length||d.rows.length!==base.rows.length||!Array.isArray(d.factor_ids)||!d.factor_ids.length||new Set(d.factor_ids).size!==d.factor_ids.length||d.factor_ids.some(i=>typeof i!=='string'))throw Error('진단 파일과 리플레이 실행 범위가 일치하지 않습니다.');
