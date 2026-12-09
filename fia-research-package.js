@@ -4,6 +4,7 @@
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.FiaResearchPackage=api;
 })(typeof globalThis==='object'?globalThis:this,function(){
+  const {time,instant}=typeof module==='object'&&module.exports?require('./fia-contract.js'):globalThis.FiaContract;
   const names=['preview','factors','model','performance','source','csv'];
   const hash=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
   async function sha256(s){
@@ -30,7 +31,7 @@
   }
   function summarize(p,index){
     const rows=p.preview.rows.slice(0,index+1),d=p.factors.rows.slice(0,index+1),m=p.model.rows.slice(0,index+1);
-    const cutoff=Date.parse(rows[rows.length-1].decision_at),labels=p.performance.rows.filter(r=>Date.parse(r.available_at)<=cutoff);
+    const cutoff=time(rows[rows.length-1].decision_at),labels=p.performance.rows.filter(r=>time(r.available_at)<=cutoff);
     return {count:rows.length,missingProbability:rows.filter(r=>r.effective_probability===null).length,
       abstained:rows.filter(r=>r.direction===null).length,missingRegistered:rows.filter(r=>r.regime===null).length,
       missingResearch:rows.filter(r=>r.research_regime_candidate===null).length,
