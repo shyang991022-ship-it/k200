@@ -171,6 +171,49 @@
   });
   $('evaluationCutoff').addEventListener('change',renderPerformance);
   $('performanceRegime').addEventListener('change',renderPerformance);
+  let model=null,modelLoadId=0;
+  function resetModel(){
+    modelLoadId++;model=null;$('modelFile').value='';
+    $('modelPanel').hidden=true;set('modelStatus','모형 진단 파일 미연동','muted');
+  }
+  function renderModel(){
+    $('modelPanel').hidden=!model||!data;
+    if(!model||!data)return;
+    const r=model.rows[index];
+    set('modelFiaUp',pct(r.fia_up));set('modelDvsUp',pct(r.dvs_up));set('modelCovUp',pct(r.covariance_up));
+    set('modelRouting',pct(r.independent_fraction)+' / '+pct(r.buffer_fraction));
+    const fb=$('modelFactorRows');fb.replaceChildren();
+    for(const f of [...r.factors].sort((a,b)=>b.mean_weight-a.mean_weight)){
+      const tr=document.createElement('tr');
+      for(const v of [f.factor_id,pct(f.selection_probability),pct(f.weight_q05)+' — '+pct(f.weight_q95),pct(f.mean_weight)]){
+        const td=document.createElement('td');td.textContent=v;tr.append(td);
+      }
+      fb.append(tr);
+    }
+    const cb=$('modelChangeRows');cb.replaceChildren();
+    set('modelChangeStatus',r.change===null?'변화점 모형 결과 없음':'결합 집단 및 개별 팩터 진단','muted');
+    if(r.change!==null){
+      for(const [name,s] of [['결합: '+r.change.joint.factor_ids.join(', '),r.change.joint],...r.change.pairs.map(p=>[p.factor_ids[0],p])]){
+        const tr=document.createElement('tr');
+        for(const v of [name,pct(s.recent_reset),pct(s.older_reset),pct(s.no_recent_reset),pct(s.outlier_probability),pct(s.dropped_mass),s.updates,s.last_matured_at===null?'—':stamp(s.last_matured_at)]){
+          const td=document.createElement('td');td.textContent=v;tr.append(td);
+        }
+        cb.append(tr);
+      }
+    }
+  }
+  $('modelFile').addEventListener('change',async e=>{
+    const current=++modelLoadId,base=data;model=null;renderModel();
+    const file=e.target.files[0];
+    if(!file){set('modelStatus','모형 진단 파일 미연동','muted');return;}
+    try{
+      if(!base)throw Error('리플레이 파일을 먼저 불러오세요.');
+      if(file.size>50*1024*1024)throw Error('50MB 이하 JSON만 지원합니다.');
+      const parsed=FiaModelDiagnostics.validate(JSON.parse(await file.text()),base);
+      if(current!==modelLoadId||base!==data)return;
+      model=parsed;set('modelStatus','모형 진단 '+parsed.row_count+'개 연결 완료 (출처 미검증)','muted');renderModel();
+    }catch(err){if(current===modelLoadId){model=null;renderModel();set('modelStatus','연결 실패: '+err.message,'muted');}}
+  });
   function render(i) {
     if(!data)return;
     index=Math.max(0,Math.min(data.rows.length-1,Number(i)));
@@ -197,9 +240,10 @@
     chart();
     factorHistory();
     renderPerformance();
+    renderModel();
   }
   $('file').addEventListener('change',async e=>{
-    const current=++loadId;data=null;$('dashboard').hidden=true;resetDiagnostics();resetPerformance();
+    const current=++loadId;data=null;$('dashboard').hidden=true;resetDiagnostics();resetPerformance();resetModel();
     const file=e.target.files[0];if(!file){set('status','파일을 선택하세요.');return;}
     try{
       if(file.size>50*1024*1024)throw Error('50MB 이하의 JSON 파일만 지원합니다.');
