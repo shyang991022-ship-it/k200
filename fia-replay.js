@@ -122,6 +122,55 @@
       add('circle',{cx:x(i),cy:y(v),r:h.count>30?1:2.5,fill:'#65d8b9'});last={i,v};
     });
   }
+  let performance=null, performanceLoadId=0;
+  function resetPerformance(){
+    performanceLoadId++;performance=null;$('performanceFile').value='';
+    $('performancePanel').hidden=true;set('performanceStatus','성과 파일 미연동','muted');
+  }
+  function renderPerformance(){
+    $('performancePanel').hidden=!performance||!data;
+    if(!performance||!data)return;
+    const full=$('evaluationCutoff').value==='full',cutoff=full?data.as_of:data.rows[index].decision_at;
+    const s=FiaPerformance.summarize(data,performance,cutoff,$('performanceRegime').value),t=s.total;
+    const fmt=v=>v===null?'—':v.toFixed(4);
+    set('performanceScope',(full?'전체 산출물 컷오프':'선택 판단 시점')+' · '+stamp(cutoff),'muted');
+    set('performanceAccuracy',pct(t.accuracy));set('performanceCoverage',pct(t.coverage));
+    set('performanceSamples',t.scored+' / '+t.hits);set('performanceBrier',fmt(t.brier));
+    set('performanceCounts','전체 '+t.total+' · 성숙 '+t.matured+' · 미성숙/누락 '+t.pending+' · 성숙 유보 '+t.abstain+' · 확률 평가 '+t.probCount+' · 평가 표본 중 보합 '+t.flat,'muted');
+    const bench=$('performanceBenchmarks');bench.replaceChildren();
+    for(const [name,v] of [['FIA',t.accuracy],['항상 상승',t.alwaysUp],['항상 하락',t.alwaysDown]]){
+      const row=document.createElement('div');row.className='factor';
+      const title=document.createElement('span');title.textContent=name;
+      const track=document.createElement('div');track.className='track';
+      if(v!==null){const fill=document.createElement('div');fill.className='fill';fill.style.width=(v*100)+'%';track.append(fill);}
+      const val=document.createElement('span');val.className='value';val.textContent=pct(v);row.append(title,track,val);bench.append(row);
+    }
+    function table(id,group,names,sourceTable=false){
+      const body=$(id);body.replaceChildren();
+      for(const [k,v] of Object.entries(group)){
+        const tr=document.createElement('tr');
+        const cells=sourceTable?[names[k],v.probCount,pct(v.meanProbability),pct(v.probAccuracy),fmt(v.brier)]:[names[k],v.matured,v.scored,pct(v.accuracy),pct(v.coverage)];
+        for(const value of cells){const td=document.createElement('td');td.textContent=value;tr.append(td);}body.append(tr);
+      }
+    }
+    table('performanceRegimeRows',s.regime,{bullish:'상승장',sideways:'횡보장',bearish:'하락장',unknown:'미확인'});
+    table('performanceGradeRows',s.grade,{high:'상',medium:'중',low:'하',unknown:'미확인'});
+    table('performanceSourceRows',s.sources,{legacy:'기존',augmented:'증강',unavailable:'미산출'},true);
+  }
+  $('performanceFile').addEventListener('change',async e=>{
+    const current=++performanceLoadId,base=data;performance=null;renderPerformance();
+    const file=e.target.files[0];
+    if(!file){set('performanceStatus','성과 파일 미연동','muted');return;}
+    try{
+      if(!base)throw Error('리플레이 파일을 먼저 불러오세요.');
+      if(file.size>50*1024*1024)throw Error('50MB 이하 JSON만 지원합니다.');
+      const parsed=FiaPerformance.validate(JSON.parse(await file.text()),base);
+      if(current!==performanceLoadId||base!==data)return;
+      performance=parsed;set('performanceStatus','성과 라벨 '+parsed.row_count+'개 연결 완료 (출처 미검증)','muted');renderPerformance();
+    }catch(err){if(current===performanceLoadId){performance=null;renderPerformance();set('performanceStatus','연결 실패: '+err.message,'muted');}}
+  });
+  $('evaluationCutoff').addEventListener('change',renderPerformance);
+  $('performanceRegime').addEventListener('change',renderPerformance);
   function render(i) {
     if(!data)return;
     index=Math.max(0,Math.min(data.rows.length-1,Number(i)));
@@ -147,9 +196,10 @@
     set('ids',['Prediction run: '+r.prediction_run_id,'Record: '+r.record_id,'Combined: '+r.combined_content_id,'Preview: '+r.preview_content_id,'CSV SHA-256 (미검증): '+data.csv_sha256].join(' | '),'ids');
     chart();
     factorHistory();
+    renderPerformance();
   }
   $('file').addEventListener('change',async e=>{
-    const current=++loadId;data=null;$('dashboard').hidden=true;resetDiagnostics();
+    const current=++loadId;data=null;$('dashboard').hidden=true;resetDiagnostics();resetPerformance();
     const file=e.target.files[0];if(!file){set('status','파일을 선택하세요.');return;}
     try{
       if(file.size>50*1024*1024)throw Error('50MB 이하의 JSON 파일만 지원합니다.');
