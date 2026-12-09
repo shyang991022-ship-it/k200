@@ -42,6 +42,47 @@
     let last=null;
     rows.forEach((r,i)=>{const p=r.effective_probability;if(p===null){last=null;return;}if(last!==null)add('line',{x1:x(last.i),y1:y(last.p),x2:x(i),y2:y(p),stroke:'#eef4fb','stroke-width':1.7});add('circle',{cx:x(i),cy:y(p),r:rows.length>30?1:2,fill:'#eef4fb'});last={i,p};});
   }
+  let diagnostics=null, diagnosticLoadId=0;
+  function resetDiagnostics(){
+    diagnosticLoadId++;diagnostics=null;$('diagnosticFile').value='';
+    $('diagnosticPanel').hidden=true;set('diagnosticStatus','진단 파일 미연동','muted');
+  }
+  function renderDiagnostics(){
+    $('diagnosticPanel').hidden=!diagnostics||!data;
+    if(!diagnostics||!data)return;
+    const f=diagnostics.rows[index].factors.find(v=>'weight:'+v.factor_id===$('factorPick').value);
+    if(!f){$('diagnosticPanel').hidden=true;return;}
+    const num=v=>v===null?'—':v.toFixed(3);
+    const signed=v=>(v>0?'+':'')+v.toFixed(3);
+    const states={reversal:'방향 반전',breakdown:'결합 붕괴',formation:'결합 형성',strengthening:'강화',weakening:'약화',stable:'안정',weak:'약함'};
+    set('nativeCorr',num(f.correlation));set('nativeReliability',pct(f.reliability));
+    set('nativeFactor',f.factor_id+' · '+data.rows[index].context+' · '+stamp(data.rows[index].decision_at),'muted');
+    const tbody=$('nativeWindows');tbody.replaceChildren();
+    if(!f.windows.length){
+      const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='해당 시점의 구간별 진단값 없음';tr.append(td);tbody.append(tr);
+    }
+    for(const w of f.windows){
+      const tr=document.createElement('tr');
+      for(const v of [w.window,num(w.correlation),num(w.previous_correlation),signed(w.delta),pct(w.reliability),w.current_pairs+'/'+w.previous_pairs,states[w.state]]){
+        const td=document.createElement('td');td.textContent=v;tr.append(td);
+      }
+      tbody.append(tr);
+    }
+  }
+  $('diagnosticFile').addEventListener('change',async e=>{
+    const current=++diagnosticLoadId,base=data;
+    diagnostics=null;renderDiagnostics();
+    const file=e.target.files[0];
+    if(!file){set('diagnosticStatus','진단 파일 미연동','muted');return;}
+    try{
+      if(!base)throw Error('리플레이 파일을 먼저 불러오세요.');
+      if(file.size>50*1024*1024)throw Error('50MB 이하 JSON만 지원합니다.');
+      const parsed=FiaFactorDiagnostics.validate(JSON.parse(await file.text()),base);
+      if(current!==diagnosticLoadId||base!==data)return;
+      diagnostics=parsed;set('diagnosticStatus','동일 실행 진단 '+parsed.row_count+'개 연결 완료 (출처 미검증)','muted');
+      renderDiagnostics();
+    }catch(err){if(current===diagnosticLoadId){diagnostics=null;renderDiagnostics();set('diagnosticStatus','연결 실패: '+err.message,'muted');}}
+  });
   function factorHistory() {
     if(!data)return;
     const period=Number($('factorPeriod').value);
@@ -55,6 +96,7 @@
       pick.value=keys.includes(prior)?prior:h.factors[0].key;
     }
     const selected=h.factors.find(f=>f.key===pick.value)||h.factors[0];
+    renderDiagnostics();
     set('factorCoverage',h.count+' / '+period+'개 관측치 · '+stamp(h.rows[0].decision_at)+' ~ '+stamp(h.rows[h.count-1].decision_at),'muted');
     const body=$('factorTable');body.replaceChildren();
     for(const f of h.factors){
@@ -107,7 +149,7 @@
     factorHistory();
   }
   $('file').addEventListener('change',async e=>{
-    const current=++loadId;data=null;$('dashboard').hidden=true;
+    const current=++loadId;data=null;$('dashboard').hidden=true;resetDiagnostics();
     const file=e.target.files[0];if(!file){set('status','파일을 선택하세요.');return;}
     try{
       if(file.size>50*1024*1024)throw Error('50MB 이하의 JSON 파일만 지원합니다.');
