@@ -4,13 +4,13 @@
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.FiaModelDiagnostics=api;
 })(typeof globalThis==='object'?globalThis:this,function(){
-  const instant=v=>typeof v==='string'&&/(?:Z|[+-]\d\d:\d\d)$/.test(v)&&Number.isFinite(Date.parse(v));
-  const same=(a,b)=>instant(a)&&instant(b)&&Date.parse(a)===Date.parse(b);
+  const {time,instant}=typeof module==='object'&&module.exports?require('./fia-contract.js'):globalThis.FiaContract;
+  const same=(a,b)=>instant(a)&&instant(b)&&time(a)===time(b);
   const p=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1;
   const optional=v=>v===null||p(v);
   const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   function change(s,ids,decision){
-    if(!s||!Array.isArray(s.factor_ids)||!s.factor_ids.length||new Set(s.factor_ids).size!==s.factor_ids.length||s.factor_ids.some(i=>!ids.includes(i))||!Number.isInteger(s.updates)||s.updates<0||!(s.last_matured_at===null||instant(s.last_matured_at)&&Date.parse(s.last_matured_at)<=Date.parse(decision))||!p(s.dropped_mass)||!optional(s.outlier_probability))throw Error('변화점 진단 범위 오류');
+    if(!s||!Array.isArray(s.factor_ids)||!s.factor_ids.length||new Set(s.factor_ids).size!==s.factor_ids.length||s.factor_ids.some(i=>!ids.includes(i))||!Number.isInteger(s.updates)||s.updates<0||!(s.last_matured_at===null||instant(s.last_matured_at)&&time(s.last_matured_at)<=time(decision))||!p(s.dropped_mass)||!optional(s.outlier_probability))throw Error('변화점 진단 범위 오류');
     const v=[s.recent_reset,s.older_reset,s.no_recent_reset];
     if(!v.every(x=>x===null)&&(!v.every(p)||Math.abs(v.reduce((a,b)=>a+b,0)-1)>1e-8))throw Error('변화점 확률 질량 오류');
   }
