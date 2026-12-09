@@ -1,6 +1,7 @@
 'use strict';
 (() => {
-  const $ = id => document.getElementById(id);
+  const embedded=Boolean(document.getElementById('fia-file'));
+  const $ = id => document.getElementById((embedded?'fia-':'')+id);
   const set = (id, value, cls = '') => { $(id).textContent = value; $(id).className = cls; };
   const regime = {bullish:'상승장', sideways:'횡보장', bearish:'하락장'};
   const grade = {high:'상',medium:'중',low:'하',unknown:'미확인'};
@@ -14,6 +15,26 @@
   const label = (obj,key) => own(obj,key) ? obj[key] : '미확인';
   const stamp = v => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(v))+' KST';
   let data = null, index = 0, loadId = 0;
+  function renderMarketPreview(){
+    if(!embedded)return;
+    const r=data?.rows[data.rows.length-1];
+    $('market-values').hidden=!r;
+    set('market-status',r?data.target_id.toUpperCase()+' · '+stamp(r.decision_at)+' · 파일 최신 판단':'연구 파일 미연동','note');
+    set('market-direction',r?.direction===1?'상승':r?.direction===-1?'하락':r?'판단 유보':'—',r?.direction===1?'up':r?.direction===-1?'down':'');
+    set('market-probability',pct(r?.effective_probability??null));
+    set('market-grade',label(grade,r?.absolute_grade));
+    set('market-candidate',label(regime,r?.research_regime_candidate),r?.research_regime_candidate==='bullish'?'up':r?.research_regime_candidate==='bearish'?'down':'');
+  }
+  function setDashboard(visible){
+    $('dashboard').hidden=!visible;
+    if(embedded){
+      for(const id of ['factor','validation']){
+        $(id+'-dashboard').hidden=!visible;
+        $(id+'-empty').hidden=visible;
+      }
+      renderMarketPreview();
+    }
+  }
   function chart() {
     const svg=$('history'), ns='http://www.w3.org/2000/svg', rows=data.rows.slice(Math.max(0,index-119),index+1);
     svg.replaceChildren();
@@ -224,6 +245,7 @@
     const r=data.rows[index];
     $('date').value=String(index);$('slider').value=String(index);$('prev').disabled=index===0;$('next').disabled=index===data.rows.length-1;
     set('position',(index+1)+' / '+data.rows.length+' · '+stamp(r.decision_at));
+    if(embedded)for(const id of ['factor','validation'])set(id+'-selection',data.target_id.toUpperCase()+' · '+stamp(r.decision_at)+' · '+(index+1)+' / '+data.rows.length,'muted');
     set('scope',data.target_id+' · 데이터 컷오프 '+stamp(data.as_of),'muted');
     const cls=v=>v==='bullish'?'up':v==='bearish'?'down':v==='sideways'?'flat':'';
     set('candidate',label(regime,r.research_regime_candidate),cls(r.research_regime_candidate));
@@ -248,7 +270,7 @@
     renderIntegrity();
   }
   $('file').addEventListener('change',async e=>{
-    const current=++loadId;data=null;$('dashboard').hidden=true;resetDiagnostics();resetPerformance();resetModel();resetIntegrity();
+    const current=++loadId;data=null;setDashboard(false);resetDiagnostics();resetPerformance();resetModel();resetIntegrity();
     const file=e.target.files[0];if(!file){set('status','파일을 선택하세요.');return;}
     try{
       if(file.size>50*1024*1024)throw Error('50MB 이하의 JSON 파일만 지원합니다.');
@@ -264,9 +286,9 @@
         set('diagnosticStatus','통합 패키지에서 연결됨','muted');set('performanceStatus','통합 패키지에서 연결됨','muted');set('modelStatus','통합 패키지에서 연결됨','muted');
       }const select=$('date');select.replaceChildren();const fragment=document.createDocumentFragment();
       data.rows.forEach((r,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=stamp(r.decision_at);fragment.append(opt);});
-      select.append(fragment);$('slider').max=String(data.rows.length-1);$('dashboard').hidden=false;
+      select.append(fragment);$('slider').max=String(data.rows.length-1);setDashboard(true);
       set('status',data.rows.length+'개 연구 레코드 로드 완료 '+(pack?'(패키지 해시 및 범위 확인, 출처 미인증)':'(형식 확인, 출처 미검증)'));render(data.rows.length-1);
-    }catch(err){if(current===loadId){data=null;$('dashboard').hidden=true;resetDiagnostics();resetPerformance();resetModel();resetIntegrity();set('status','불러오기 실패: '+err.message);}}
+    }catch(err){if(current===loadId){data=null;setDashboard(false);resetDiagnostics();resetPerformance();resetModel();resetIntegrity();set('status','불러오기 실패: '+err.message);}}
   });
   $('factorPeriod').addEventListener('change',factorHistory);$('factorPick').addEventListener('change',factorHistory);
   $('date').addEventListener('change',e=>render(e.target.value));$('slider').addEventListener('input',e=>render(e.target.value));
