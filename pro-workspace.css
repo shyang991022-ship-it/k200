@@ -48,3 +48,7 @@
 #fia-factorTrend{height:160px}
 .workspace-empty p{margin:0 0 12px}
 @media(min-width:650px){.fia-workspace .grid,.pro-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Keep the two header controls reachable on narrow mobile screens. */
+.brand{min-width:0}.brand>div:last-child{min-width:0}.header-actions{flex-shrink:0}.brand .eyebrow{overflow-wrap:anywhere}
+@media(max-width:360px){.brand-name{font-size:19px}.brand .eyebrow{font-size:8px}.header-actions{gap:5px}.header-actions .iconbtn{width:35px;height:35px}}
