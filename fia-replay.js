@@ -214,6 +214,27 @@
       model=parsed;set('modelStatus','모형 진단 '+parsed.row_count+'개 연결 완료 (출처 미검증)','muted');renderModel();
     }catch(err){if(current===modelLoadId){model=null;renderModel();set('modelStatus','연결 실패: '+err.message,'muted');}}
   });
+  let researchPackage=null;
+  function resetIntegrity(){
+    researchPackage=null;
+    for(const id of ['diagnosticFile','performanceFile','modelFile'])$(id).disabled=false;
+    $('integrityPackage').hidden=true;set('integrityMode','개별 파일 모드 · 해시 미검증','muted');
+  }
+  function renderIntegrity(){
+    $('integrityPackage').hidden=!researchPackage||!data;
+    if(!researchPackage||!data)return;
+    const p=researchPackage,s=FiaResearchPackage.summarize(p,index),meta=p.source;
+    set('integrityMode','통합 패키지 모드 · 내부 무결성 검사 통과','muted');
+    set('integrityHashes',p.verifiedEntries+' / 6');
+    set('integritySource',['모형 버전: '+meta.model_version,'입력 SHA-256 (제공자 진술): '+meta.input_sha256,'원본 manifest SHA-256 (제공자 진술): '+meta.integrated_manifest_sha256].join(' | '),'ids');
+    set('integrityScope','선택 판단 시점까지 '+stamp(data.rows[index].decision_at),'muted');
+    const tbody=$('integrityRows');tbody.replaceChildren();
+    for(const [name,value] of [['판단 기록',s.count],['적중 확률 미산출',s.missingProbability],['판단 유보',s.abstained],['정식 레짐 미산출',s.missingRegistered],['연구용 레짐 미산출',s.missingResearch],['팩터 상관 미산출 / 전체',s.missingCorrelation+' / '+s.factorSlots],['FIA 상승 투표 미산출',s.missingModel],['성숙 결과',s.matured],['미성숙 또는 누락 결과',s.count-s.matured]]){
+      const tr=document.createElement('tr');
+      for(const v of [name,value]){const td=document.createElement('td');td.textContent=v;tr.append(td);}
+      tbody.append(tr);
+    }
+  }
   function render(i) {
     if(!data)return;
     index=Math.max(0,Math.min(data.rows.length-1,Number(i)));
@@ -241,19 +262,28 @@
     factorHistory();
     renderPerformance();
     renderModel();
+    renderIntegrity();
   }
   $('file').addEventListener('change',async e=>{
-    const current=++loadId;data=null;$('dashboard').hidden=true;resetDiagnostics();resetPerformance();resetModel();
+    const current=++loadId;data=null;$('dashboard').hidden=true;resetDiagnostics();resetPerformance();resetModel();resetIntegrity();
     const file=e.target.files[0];if(!file){set('status','파일을 선택하세요.');return;}
     try{
       if(file.size>50*1024*1024)throw Error('50MB 이하의 JSON 파일만 지원합니다.');
-      const parsed=validate(JSON.parse(await file.text()));
+      const input=JSON.parse(await file.text());
+      const packed=input&&input.schema_version==='fia.research.package.v1';
+      const pack=packed?await FiaResearchPackage.unpack(input,{preview:validate,factors:FiaFactorDiagnostics.validate,performance:FiaPerformance.validate,model:FiaModelDiagnostics.validate}):null;
+      const parsed=pack?pack.preview:validate(input);
       if(current!==loadId)return;
-      data=parsed;const select=$('date');select.replaceChildren();const fragment=document.createDocumentFragment();
+      data=parsed;
+      if(pack){
+        researchPackage=pack;diagnostics=pack.factors;performance=pack.performance;model=pack.model;
+        for(const id of ['diagnosticFile','performanceFile','modelFile'])$(id).disabled=true;
+        set('diagnosticStatus','통합 패키지에서 연결됨','muted');set('performanceStatus','통합 패키지에서 연결됨','muted');set('modelStatus','통합 패키지에서 연결됨','muted');
+      }const select=$('date');select.replaceChildren();const fragment=document.createDocumentFragment();
       data.rows.forEach((r,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=stamp(r.decision_at);fragment.append(opt);});
       select.append(fragment);$('slider').max=String(data.rows.length-1);$('dashboard').hidden=false;
-      set('status',data.rows.length+'개 연구 레코드 로드 완료 (형식 확인, 출처 미검증)');render(data.rows.length-1);
-    }catch(err){if(current===loadId){data=null;$('dashboard').hidden=true;set('status','불러오기 실패: '+err.message);}}
+      set('status',data.rows.length+'개 연구 레코드 로드 완료 '+(pack?'(패키지 해시 및 범위 확인, 출처 미인증)':'(형식 확인, 출처 미검증)'));render(data.rows.length-1);
+    }catch(err){if(current===loadId){data=null;$('dashboard').hidden=true;resetDiagnostics();resetPerformance();resetModel();resetIntegrity();set('status','불러오기 실패: '+err.message);}}
   });
   $('factorPeriod').addEventListener('change',factorHistory);$('factorPick').addEventListener('change',factorHistory);
   $('date').addEventListener('change',e=>render(e.target.value));$('slider').addEventListener('input',e=>render(e.target.value));
