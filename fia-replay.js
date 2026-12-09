@@ -42,6 +42,44 @@
     let last=null;
     rows.forEach((r,i)=>{const p=r.effective_probability;if(p===null){last=null;return;}if(last!==null)add('line',{x1:x(last.i),y1:y(last.p),x2:x(i),y2:y(p),stroke:'#eef4fb','stroke-width':1.7});add('circle',{cx:x(i),cy:y(p),r:rows.length>30?1:2,fill:'#eef4fb'});last={i,p};});
   }
+  function factorHistory() {
+    if(!data)return;
+    const period=Number($('factorPeriod').value);
+    const h=FiaFactorHistory.summarize(data.rows,index,period);
+    const pick=$('factorPick'), prior=pick.value;
+    if(!h.factors.length)return;
+    const keys=h.factors.map(f=>f.key).sort();
+    if(JSON.stringify(Array.from(pick.options,o=>o.value))!==JSON.stringify(keys)){
+      pick.replaceChildren();
+      keys.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k.slice(7);pick.append(o);});
+      pick.value=keys.includes(prior)?prior:h.factors[0].key;
+    }
+    const selected=h.factors.find(f=>f.key===pick.value)||h.factors[0];
+    set('factorCoverage',h.count+' / '+period+'개 관측치 · '+stamp(h.rows[0].decision_at)+' ~ '+stamp(h.rows[h.count-1].decision_at),'muted');
+    const body=$('factorTable');body.replaceChildren();
+    for(const f of h.factors){
+      const tr=document.createElement('tr');
+      const delta=f.delta===null?'—':(f.delta>0?'+':'')+(f.delta*100).toFixed(1)+'%p';
+      for(const value of [f.key.slice(7),pct(f.now),pct(f.mean),delta]){
+        const td=document.createElement('td');td.textContent=value;tr.append(td);
+      }
+      body.append(tr);
+    }
+    const svg=$('factorTrend'),ns='http://www.w3.org/2000/svg';
+    svg.replaceChildren();
+    const add=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);svg.append(n);return n;};
+    const y=v=>10+125*(1-v),x=i=>h.count===1?318:42+552*i/(h.count-1);
+    for(const v of [0,.25,.5,.75,1]){
+      add('line',{x1:42,x2:594,y1:y(v),y2:y(v),stroke:'#7890a4','stroke-opacity':.3});
+      const t=add('text',{x:2,y:y(v)+4,fill:'#9aafc0','font-size':10});t.textContent=Math.round(v*100)+'%';
+    }
+    let last=null;
+    selected.values.forEach((v,i)=>{
+      if(v===null){last=null;return;}
+      if(last!==null)add('line',{x1:x(last.i),y1:y(last.v),x2:x(i),y2:y(v),stroke:'#65d8b9','stroke-width':2});
+      add('circle',{cx:x(i),cy:y(v),r:h.count>30?1:2.5,fill:'#65d8b9'});last={i,v};
+    });
+  }
   function render(i) {
     if(!data)return;
     index=Math.max(0,Math.min(data.rows.length-1,Number(i)));
@@ -66,6 +104,7 @@
     });
     set('ids',['Prediction run: '+r.prediction_run_id,'Record: '+r.record_id,'Combined: '+r.combined_content_id,'Preview: '+r.preview_content_id,'CSV SHA-256 (미검증): '+data.csv_sha256].join(' | '),'ids');
     chart();
+    factorHistory();
   }
   $('file').addEventListener('change',async e=>{
     const current=++loadId;data=null;$('dashboard').hidden=true;
@@ -80,6 +119,7 @@
       set('status',data.rows.length+'개 연구 레코드 로드 완료 (형식 확인, 출처 미검증)');render(data.rows.length-1);
     }catch(err){if(current===loadId){data=null;$('dashboard').hidden=true;set('status','불러오기 실패: '+err.message);}}
   });
+  $('factorPeriod').addEventListener('change',factorHistory);$('factorPick').addEventListener('change',factorHistory);
   $('date').addEventListener('change',e=>render(e.target.value));$('slider').addEventListener('input',e=>render(e.target.value));
   $('prev').addEventListener('click',()=>render(index-1));$('next').addEventListener('click',()=>render(index+1));
 })();
