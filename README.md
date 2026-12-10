@@ -7,3 +7,7 @@ Optional quotes.usdkrw uses the existing quote schema (KRW per USD). Daily CSV/A
 Run `node tests/pro-workspace.test.cjs` and `node tests/research-contract.test.cjs`. These are contract tests, not real-browser or live gateway tests.
 
 Validation provides a recent forecast/outcome ledger with HIGH/MID/LOW filtering. The chosen evaluation cutoff controls visibility of actual outcomes. The history filter does not change aggregate performance. Missing and not-yet-available outcomes are shown as unevaluated. No trading returns are inferred.
+
+Performance v2 adds an optional NDX raw-return-sign baseline. Compare FIA and NDX on the same matured jointly directional subset, displaying sample coverage, percentage-point difference and discordant hits by grade. V1 files remain supported; no benchmark is imputed.
+
+The default UI uses a light research-terminal palette (white panels, navy accent, green positive and red negative). Standalone replay uses the same visual conventions. Research qualifiers and data-state distinctions are preserved.

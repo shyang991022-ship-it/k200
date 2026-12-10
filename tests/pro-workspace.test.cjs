@@ -83,10 +83,17 @@ async function exercise(src, digest) {
     if(embedded)check(get('market-direction').textContent==='상승'&&get('factor-selection').textContent.includes('1 / 2'),'latest main versus selected factor');
     get('evaluationCutoff').value='full';await get('evaluationCutoff').fire('change');
     check(get('performanceSamples').textContent==='2 / 2','explicit full evaluation');
+    check(get('ndxBenchmarkPanel').hidden,'v1 missing benchmark is not invented');
     check(get('outcomeHistoryRows').children.length===2&&get('outcomeHistoryRows').children[0].children[4].textContent==='상승'&&get('outcomeHistoryRows').children[0].children[5].textContent==='적중','full actual visible');
     get('historyGrade').value='high';await get('historyGrade').fire('change');
     check(get('outcomeHistoryScope').textContent.startsWith('0건')&&get('performanceSamples').textContent==='2 / 2','history filter leaves aggregate unchanged');
     get('historyGrade').value='all';await get('historyGrade').fire('change');
+    await get('file').fire('change',fileEvent(preview));
+    const v2={...performance,schema_version:'fia.performance.export.v2',benchmark:'ndx_raw_return_sign_v1',rows:performance.rows.map((r,i)=>({...r,ndx_direction:i?-1:null}))};
+    await get('performanceFile').fire('change',fileEvent(v2));
+    check(!get('ndxBenchmarkPanel').hidden&&get('ndxFiaAccuracy').textContent==='100.0%'&&get('ndxAccuracy').textContent==='0.0%'&&get('ndxCoverage').textContent==='1 / 2 (50.0%)','v2 paired comparison');
+    get('evaluationCutoff').value='selected';await get('evaluationCutoff').fire('change');
+    check(get('ndxFiaAccuracy').textContent==='—'&&get('ndxCoverage').textContent==='0 / 1 (0.0%)','future benchmark outcomes hidden');
     await get('file').fire('change',fileEvent({broken:true}));
     check(get('dashboard').hidden&&!get('diagnosticFile').disabled,'invalid replacement clears old data');
     if(embedded)check(get('market-values').hidden&&!get('market-empty').hidden&&get('factor-dashboard').hidden&&get('validation-dashboard').hidden&&!get('factor-empty').hidden,'all embedded data cleared');

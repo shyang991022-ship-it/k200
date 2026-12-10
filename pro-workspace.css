@@ -7,7 +7,7 @@
 .pro-market-fia .section-head{margin:0 0 12px;align-items:center}
 .pro-market-fia .section-head h2{font-size:17px}
 .pro-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
-.pro-summary-grid>div{background:#111b2c;border:1px solid var(--stroke);border-radius:10px;padding:12px;min-width:0}
+.pro-summary-grid>div{background:#ffffff;border:1px solid var(--stroke);border-radius:10px;padding:12px;min-width:0}
 .pro-summary-grid small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}
 .pro-summary-grid b{font-size:20px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .fia-workspace .section-head{margin:18px 0 12px}
@@ -19,12 +19,12 @@
 .fia-workspace small,.fia-workspace .muted{color:var(--muted);line-height:1.6;font-size:11px}
 .fia-workspace .notice{font-size:12px;color:var(--amber)}
 .fia-workspace .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.fia-workspace .metric{border:1px solid var(--stroke);background:#101b2b;border-radius:10px;padding:11px;min-width:0}
+.fia-workspace .metric{border:1px solid var(--stroke);background:#f7f9fc;border-radius:10px;padding:11px;min-width:0}
 .fia-workspace .metric span{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
 .fia-workspace .metric b{font-size:clamp(16px,4.8vw,21px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .fia-workspace .metric p{margin:6px 0 0}
-.fia-workspace label{font-size:12px;color:#b4c8d6}
-.fia-workspace button,.fia-workspace input,.fia-workspace select{font:inherit;color:var(--fg);background:#172b3e;border:1px solid #3b5369;border-radius:8px;padding:10px;max-width:100%}
+.fia-workspace label{font-size:12px;color:#33465e}
+.fia-workspace button,.fia-workspace input,.fia-workspace select{font:inherit;color:var(--fg);background:#f7f9fc;border:1px solid #aec3df;border-radius:8px;padding:10px;max-width:100%}
 .fia-workspace input[type=file]{width:100%;font-size:12px}
 .fia-workspace input[type=range]{width:100%;padding:0;accent-color:var(--teal)}
 .fia-workspace button:disabled,.fia-workspace input:disabled{opacity:.45;cursor:default}
@@ -33,7 +33,7 @@
 .fia-workspace .controls select{flex:1;min-width:110px}
 .fia-workspace .factor{display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,2fr) 56px;gap:7px;align-items:center;margin:13px 0;font-size:12px}
 .fia-workspace .factor span{overflow-wrap:anywhere}
-.fia-workspace .track{background:#26364a;height:8px;border-radius:6px;overflow:hidden}
+.fia-workspace .track{background:#e4eaf1;height:8px;border-radius:6px;overflow:hidden}
 .fia-workspace .fill{height:100%;background:var(--teal)}
 .fia-workspace .value{text-align:right;font-variant-numeric:tabular-nums}
 .fia-workspace .ids{font-size:11px;overflow-wrap:anywhere;line-height:1.7}
@@ -54,15 +54,30 @@
 @media(max-width:360px){.brand-name{font-size:19px}.brand .eyebrow{font-size:8px}.header-actions{gap:5px}.header-actions .iconbtn{width:35px;height:35px}}
 
 /* Beta landing */
-.pro-market-fia{padding:18px;background:#132436;border-color:#3a5366}
+.pro-market-fia{padding:18px;background:#ffffff;border-color:#aec3df}
 .beta-regime{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:14px 0}
-.beta-regime>div{padding:14px;background:#0e1a29;border-radius:11px;border:1px solid var(--stroke);min-width:0}
-.beta-regime small{display:block;color:#a8bdcc;font-size:12px;margin-bottom:7px}
+.beta-regime>div{padding:14px;background:#f7f9fc;border-radius:11px;border:1px solid var(--stroke);min-width:0}
+.beta-regime small{display:block;color:#33465e;font-size:12px;margin-bottom:7px}
 .beta-regime b{font-size:clamp(21px,5vw,30px);overflow-wrap:anywhere}
-.beta-empty{padding:14px 12px;margin-top:12px;background:#101b2b;border:1px solid var(--stroke);border-radius:10px}
-.beta-empty p,.beta-help p{font-size:12px;line-height:1.65;color:#b0c2d0;margin:8px 0 0}
-.beta-help{margin-top:12px;padding:12px;border:1px solid var(--stroke);border-radius:10px;background:#101e2e}
-.beta-help summary{cursor:pointer;color:#bcd3e1;font-weight:700;font-size:12px}
+.beta-empty{padding:14px 12px;margin-top:12px;background:#f7f9fc;border:1px solid var(--stroke);border-radius:10px}
+.beta-empty p,.beta-help p{font-size:12px;line-height:1.65;color:#33465e;margin:8px 0 0}
+.beta-help{margin-top:12px;padding:12px;border:1px solid var(--stroke);border-radius:10px;background:#ffffff}
+.beta-help summary{cursor:pointer;color:#33465e;font-weight:700;font-size:12px}
 @media(min-width:1000px){.app{max-width:1160px;padding-left:32px;padding-right:32px}.bottom.pro-bottom{max-width:1160px}.market-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pro-market-fia .section-head h2{font-size:22px}.fia-workspace .panel{padding:20px}.pro-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet{max-width:920px}}
 
 .outcome-history{min-width:640px!important}.outcome-history td:first-child{white-space:nowrap}.outcome-history td{white-space:nowrap}.outcome-history .outcome-hit{color:var(--teal);font-weight:700}.outcome-history .outcome-miss{color:var(--red);font-weight:700}.outcome-history .outcome-pending,.outcome-history .outcome-abstain{color:var(--muted)}
+
+/* Shared light research surfaces */
+.pro-market-fia{background:#fff;border:1px solid #d9e1ea;border-top:3px solid #184e93;padding:20px;border-radius:10px}
+.beta-regime>div{background:#f5f8fc;border-color:#d9e1ea;border-radius:8px}
+.pro-summary-grid>div,.fia-workspace .metric,.beta-empty,.beta-help{background:#fff;border-color:#d9e1ea;border-radius:8px}
+.pro-summary-grid small,.beta-regime small,.fia-workspace .metric span{font-size:12px;color:#526276}
+.fia-workspace .panel{border-radius:10px;background:#fff;box-shadow:0 1px 2px #17263a08}
+.fia-workspace h2{font-weight:750}.fia-workspace h3{font-size:15px;font-weight:700}
+.fia-workspace small,.fia-workspace .muted{font-size:12px;line-height:1.65;color:#526276}
+.fia-workspace .notice{color:#80530b}
+.fia-workspace .btn{background:#184e93;border-color:#184e93;color:#fff}.fia-workspace .btn.secondary{background:#fff;border-color:#c7d3e1;color:#33465e}
+.fia-workspace .fill{background:#275d9d}
+.fia-workspace .factor-history-table th{background:#f4f7fa;font-weight:650;color:#45586e}
+.fia-workspace .factor-history-table td{font-size:13px;padding:11px 8px}
+.fia-workspace .factor-history-table tbody tr:nth-child(even){background:#f9fafc}
