@@ -175,6 +175,22 @@
         for(const value of cells){const td=document.createElement('td');td.textContent=value;tr.append(td);}body.append(tr);
       }
     }
+    const paired=FiaPerformance.pairedBenchmark(data,performance,cutoff);
+    $('ndxBenchmarkPanel').hidden=!paired;
+    const ndxBody=$('ndxGradeRows');ndxBody.replaceChildren();
+    set('ndxBenchmarkStatus',paired?'연구용 · 공통 평가 표본 기준':'나스닥 대조군 미산출 · v2 성과 파일 필요','muted');
+    if(paired){
+      const b=paired.total,delta=v=>v===null?'—':(v>0?'+':'')+(100*v).toFixed(2)+'%p';
+      set('ndxFiaAccuracy',pct(b.fiaAccuracy));set('ndxAccuracy',pct(b.ndxAccuracy));
+      set('ndxDifference',delta(b.difference),b.difference>0?'up':b.difference<0?'down':'');
+      set('ndxCoverage',b.paired+' / '+b.fiaScored+' ('+pct(b.pairedCoverage)+')');
+      for(const [k,v] of Object.entries(paired.grade)){
+        const tr=document.createElement('tr');
+        for(const value of [gradeNames[k],v.paired+' / '+v.fiaScored,pct(v.fiaAccuracy),pct(v.ndxAccuracy),delta(v.difference),v.fiaOnly+' / '+v.ndxOnly]){
+          const td=document.createElement('td');td.textContent=value;tr.append(td);
+        }ndxBody.append(tr);
+      }
+    }
     table('performanceRegimeRows',s.regime,{bullish:'상승장',sideways:'횡보장',bearish:'하락장',unknown:'미확인'});
     table('performanceGradeRows',s.grade,{high:'상',medium:'중',low:'하',unknown:'미확인'});
     table('performanceSourceRows',s.sources,{legacy:'기존',augmented:'증강',unavailable:'미산출'},true);
