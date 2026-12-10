@@ -5,3 +5,5 @@ Read-only market monitor and FIA research workspace. Starts offline. Settings pr
 Optional quotes.usdkrw uses the existing quote schema (KRW per USD). Daily CSV/API may include usdkrw; old CSVs remain valid. Producers must align observations to values available before the decision cutoff. The browser does not certify point-in-time provenance.
 
 Run `node tests/pro-workspace.test.cjs` and `node tests/research-contract.test.cjs`. These are contract tests, not real-browser or live gateway tests.
+
+Validation provides a recent forecast/outcome ledger with HIGH/MID/LOW filtering. The chosen evaluation cutoff controls visibility of actual outcomes. The history filter does not change aggregate performance. Missing and not-yet-available outcomes are shown as unevaluated. No trading returns are inferred.

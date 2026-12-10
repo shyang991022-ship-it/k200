@@ -79,9 +79,14 @@ async function exercise(src, digest) {
     await get('prev').fire('click');
     check(get('direction').textContent==='하락','selected direction changes');
     check(get('performanceSamples').textContent==='0 / 0','no future label at selected timestamp');
+    check(get('outcomeHistoryRows').children.length===1&&get('outcomeHistoryRows').children[0].children[4].textContent==='—'&&get('outcomeHistoryRows').children[0].children[5].textContent==='미평가','future actual hidden');
     if(embedded)check(get('market-direction').textContent==='상승'&&get('factor-selection').textContent.includes('1 / 2'),'latest main versus selected factor');
     get('evaluationCutoff').value='full';await get('evaluationCutoff').fire('change');
     check(get('performanceSamples').textContent==='2 / 2','explicit full evaluation');
+    check(get('outcomeHistoryRows').children.length===2&&get('outcomeHistoryRows').children[0].children[4].textContent==='상승'&&get('outcomeHistoryRows').children[0].children[5].textContent==='적중','full actual visible');
+    get('historyGrade').value='high';await get('historyGrade').fire('change');
+    check(get('outcomeHistoryScope').textContent.startsWith('0건')&&get('performanceSamples').textContent==='2 / 2','history filter leaves aggregate unchanged');
+    get('historyGrade').value='all';await get('historyGrade').fire('change');
     await get('file').fire('change',fileEvent({broken:true}));
     check(get('dashboard').hidden&&!get('diagnosticFile').disabled,'invalid replacement clears old data');
     if(embedded)check(get('market-values').hidden&&!get('market-empty').hidden&&get('factor-dashboard').hidden&&get('validation-dashboard').hidden&&!get('factor-empty').hidden,'all embedded data cleared');

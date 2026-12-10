@@ -145,6 +145,20 @@
     set('performanceAccuracy',pct(t.accuracy));set('performanceCoverage',pct(t.coverage));
     set('performanceSamples',t.scored+' / '+t.hits);set('performanceBrier',fmt(t.brier));
     set('performanceCounts','전체 '+t.total+' · 성숙 '+t.matured+' · 미성숙/누락 '+t.pending+' · 성숙 유보 '+t.abstain+' · 확률 평가 '+t.probCount+' · 평가 표본 중 보합 '+t.flat,'muted');
+    const historyGrade=$('historyGrade').value||'all',limit=Number($('historyLimit').value||20);
+    const h=FiaPerformance.history(data,performance,cutoff,{grade:historyGrade,limit});
+    set('outcomeHistoryScope',h.matched+'건 중 최근 '+h.records.length+'건 · '+stamp(cutoff),'muted');
+    const historyBody=$('outcomeHistoryRows');historyBody.replaceChildren();
+    const dir=v=>v===1?'상승':v===-1?'하락':v===0?'보합':'—';
+    const gradeNames={high:'HIGH',medium:'MID',low:'LOW',unknown:'미확인'};
+    const outcomeNames={hit:'적중',miss:'오답',pending:'미평가',abstain:'유보'};
+    for(const r of h.records){
+      const tr=document.createElement('tr');
+      const values=[stamp(r.decision_at).replace(' KST',''),r.direction===null?'판단 유보':dir(r.direction),gradeNames[r.grade],pct(r.probability),dir(r.realized),outcomeNames[r.status]];
+      values.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===5)td.className='outcome-'+r.status;tr.append(td);});
+      historyBody.append(tr);
+    }
+    if(!h.records.length){const tr=document.createElement('tr'),td=document.createElement('td');td.textContent='조건에 맞는 기록 없음';td.setAttribute('colspan','6');tr.append(td);historyBody.append(tr);}
     const bench=$('performanceBenchmarks');bench.replaceChildren();
     for(const [name,v] of [['FIA',t.accuracy],['항상 상승',t.alwaysUp],['항상 하락',t.alwaysDown]]){
       const row=document.createElement('div');row.className='factor';
@@ -157,7 +171,7 @@
       const body=$(id);body.replaceChildren();
       for(const [k,v] of Object.entries(group)){
         const tr=document.createElement('tr');
-        const cells=sourceTable?[names[k],v.probCount,pct(v.meanProbability),pct(v.probAccuracy),fmt(v.brier)]:[names[k],v.matured,v.scored,pct(v.accuracy),pct(v.coverage)];
+        const cells=sourceTable?[names[k],v.probCount,pct(v.meanProbability),pct(v.probAccuracy),fmt(v.brier)]:[names[k],v.matured,v.scored,...(id==='performanceGradeRows'?[v.hits+' / '+(v.scored-v.hits)]:[]),pct(v.accuracy),pct(v.coverage)];
         for(const value of cells){const td=document.createElement('td');td.textContent=value;tr.append(td);}body.append(tr);
       }
     }
@@ -178,6 +192,8 @@
     }catch(err){if(current===performanceLoadId){performance=null;renderPerformance();set('performanceStatus','연결 실패: '+err.message,'muted');}}
   });
   $('evaluationCutoff').addEventListener('change',renderPerformance);
+  $('historyGrade').addEventListener('change',renderPerformance);
+  $('historyLimit').addEventListener('change',renderPerformance);
   $('performanceRegime').addEventListener('change',renderPerformance);
   let model=null,modelLoadId=0;
   function resetModel(){

@@ -64,3 +64,5 @@
 .beta-help{margin-top:12px;padding:12px;border:1px solid var(--stroke);border-radius:10px;background:#101e2e}
 .beta-help summary{cursor:pointer;color:#bcd3e1;font-weight:700;font-size:12px}
 @media(min-width:1000px){.app{max-width:1160px;padding-left:32px;padding-right:32px}.bottom.pro-bottom{max-width:1160px}.market-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pro-market-fia .section-head h2{font-size:22px}.fia-workspace .panel{padding:20px}.pro-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet{max-width:920px}}
+
+.outcome-history{min-width:640px!important}.outcome-history td:first-child{white-space:nowrap}.outcome-history td{white-space:nowrap}.outcome-history .outcome-hit{color:var(--teal);font-weight:700}.outcome-history .outcome-miss{color:var(--red);font-weight:700}.outcome-history .outcome-pending,.outcome-history .outcome-abstain{color:var(--muted)}
