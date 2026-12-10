@@ -41,5 +41,22 @@
     const group=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,finish(v)]));
     return {total:finish(total),regime:group(regime),grade:group(grade),sources:group(sources)};
   }
-  return {validate,summarize};
+  // Only expose outcomes available by the chosen evaluation cutoff.
+  function history(base,labels,asOf,{grade='all',limit=20}={}){
+    if(!instant(asOf)||time(asOf)>time(base.as_of)||!['all','high','medium','low','unknown'].includes(grade)||![20,60,120].includes(limit))throw Error('이력 조회 조건 오류');
+    const cutoff=time(asOf),byId=new Map(labels.rows.map(y=>[y.record_id,y]));
+    const records=[];let matched=0;
+    for(let i=base.rows.length-1;i>=0;i--){
+      const r=base.rows[i];
+      if(time(r.decision_at)>cutoff||(grade!=='all'&&r.absolute_grade!==grade))continue;
+      matched++;
+      if(records.length>=limit)continue;
+      const y=byId.get(r.record_id),available=Boolean(y&&time(y.available_at)<=cutoff);
+      records.push({decision_at:r.decision_at,direction:r.direction,grade:r.absolute_grade,probability:r.effective_probability,
+        realized:available?y.realized_direction:null,
+        status:!available?'pending':r.direction===null?'abstain':y.hit===1?'hit':'miss'});
+    }
+    return {matched,records};
+  }
+  return {validate,summarize,history};
 });
