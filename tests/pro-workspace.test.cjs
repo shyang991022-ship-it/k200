@@ -68,7 +68,8 @@ async function exercise(src, digest) {
     check(get('diagnosticFile').disabled&&get('performanceFile').disabled&&get('modelFile').disabled,'package locks individual files');
     check(!get('diagnosticPanel').hidden&&!get('performancePanel').hidden&&!get('modelPanel').hidden,'all sidecars active');
     if(embedded){
-      check(!get('market-values').hidden&&get('market-direction').textContent==='상승','main card');
+      check(!get('market-values').hidden&&get('market-empty').hidden&&get('market-direction').textContent==='상승','main card');
+      check(get('market-regime').textContent==='미확인'&&get('market-regime-status').textContent==='미요청','unavailable formal regime not replaced with research candidate');
       await tabs[2].fire('click');
       check(!els.factorView.hidden&&els.fiaView.hidden&&!get('factor-dashboard').hidden,'factor view shares package');
       await tabs[4].fire('click');
@@ -83,7 +84,7 @@ async function exercise(src, digest) {
     check(get('performanceSamples').textContent==='2 / 2','explicit full evaluation');
     await get('file').fire('change',fileEvent({broken:true}));
     check(get('dashboard').hidden&&!get('diagnosticFile').disabled,'invalid replacement clears old data');
-    if(embedded)check(get('market-values').hidden&&get('factor-dashboard').hidden&&get('validation-dashboard').hidden&&!get('factor-empty').hidden,'all embedded data cleared');
+    if(embedded)check(get('market-values').hidden&&!get('market-empty').hidden&&get('factor-dashboard').hidden&&get('validation-dashboard').hidden&&!get('factor-empty').hidden,'all embedded data cleared');
     await get('file').fire('change',fileEvent(preview));
     check(!get('dashboard').hidden&&get('performancePanel').hidden,'standalone preview fallback');
   }

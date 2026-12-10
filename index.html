@@ -66,9 +66,20 @@
 <div id="marketView" data-pro-view>
 <div class="banner" id="banner"><strong>OFFLINE</strong><span>실시간 시장 데이터 미연결. 설정에서 연결하거나 데모를 선택하세요.</span></div>
 <p class="subtitle" id="summary">데이터 소스: 미연결 · KIS / 외부 데이터 API 연결 전</p>
-<div class="panel pro-market-fia" aria-label="FIA 연구 결과"><div class="section-head"><div><div class="label">FIA · RESEARCH SNAPSHOT</div><h2>FIA 최신 파일 판단</h2></div><span class="subtag">연구 · 비실시간</span></div><p id="fia-market-status" class="note" role="status">연구 파일 미연동</p><div id="fia-market-values" hidden><div class="pro-summary-grid"><div><small>방향</small><b id="fia-market-direction">—</b></div><div><small>적중 확률</small><b id="fia-market-probability">—</b></div><div><small>절대 신뢰도</small><b id="fia-market-grade">—</b></div><div><small>연구용 레짐</small><b id="fia-market-candidate">—</b></div></div><p class="note">파일의 마지막 판단 기준이며 실시간 시장 상태와 별개입니다.</p></div><button type="button" class="btn secondary" data-pro-open="fiaView">FIA 분석 열기</button></div>
+ <section class="panel pro-market-fia" aria-label="FIA 시장 판단">
+  <div class="section-head"><div><div class="label">FIA · MARKET OUTLOOK</div><h2>시장 판단</h2></div><span class="subtag">연구 전용</span></div>
+  <p id="fia-market-status" class="note" role="status">연구 파일 미연동</p>
+  <div id="fia-market-empty" class="beta-empty"><strong>아직 표시할 FIA 판단이 없습니다.</strong><p>연구 파일을 불러오면 당시 레짐과 다음 거래일 전망을 확인할 수 있습니다. 자동 연동은 준비 중입니다.</p></div>
+  <div id="fia-market-values" hidden>
+   <div class="beta-regime"><div><small>정식 레짐</small><b id="fia-market-regime">—</b><p id="fia-market-regime-status" class="note"></p></div><div><small>시장 위험</small><b id="fia-market-risk">—</b></div></div>
+   <div class="pro-summary-grid"><div><small>다음 1거래일 방향</small><b id="fia-market-direction">—</b></div><div><small>방향 적중 확률 추정</small><b id="fia-market-probability">—</b></div><div><small>절대 신뢰도</small><b id="fia-market-grade">—</b></div><div><small>연구용 MA 레짐 (미승인)</small><b id="fia-market-candidate">—</b></div></div>
+   <p class="note">파일의 마지막 판단 기준이며 실시간 시장 상태 및 매매 수익률과 별개입니다.</p>
+  </div>
+  <div class="action-row"><button type="button" class="btn" data-pro-open="fiaView">FIA 분석 · 파일 불러오기</button><button type="button" class="btn secondary" data-pro-open="validationView">검증 결과</button></div>
+ </section>
+ <details class="beta-help"><summary>처음 이용하시나요?</summary><p>시장 탭은 관측 시세, FIA 탭은 과거 연구 판단, 팩터 탭은 상관관계와 모형 진단을 보여줍니다. 검증 탭에서 적중률과 평가 표본을 확인하세요.</p><div class="action-row"><button type="button" class="btn secondary" data-pro-open="settings">데모 또는 시세 연결 설정</button></div></details>
 <section id="market">
- <div class="section-head"><div><div class="label">OVERVIEW · 6 MARKETS</div><h2>주요 시장 지표</h2></div><span class="subtag" id="lastUpdate">최종 갱신 —</span></div>
+ <div class="section-head"><div><div class="label">OVERVIEW · 7 MARKETS</div><h2>주요 시장 지표</h2></div><span class="subtag" id="lastUpdate">최종 갱신 —</span></div>
  <div class="market-grid" id="marketGrid" aria-label="시장 지표 목록"></div>
  <div class="summary-strip" id="marketSummary" aria-label="시장 상태 요약"></div>
  <p class="note">카드를 누르면 실제 시간축 차트로 이동해. KOSPI와 KOSPI200 선물은 투자자별 순매수를 함께 보여줘. 수급과 시세는 각각 별도 시각·출처를 확인해. 시장 상태 표시는 관측값 요약이지 예측 신호가 아니야.</p>
@@ -88,15 +99,15 @@
 <h3>팩터 선택 빈도 · 가중치 분포 요약</h3><div class="factor-table-wrap"><table class="factor-history-table"><thead><tr><th>팩터</th><th>선택 빈도</th><th>Q05 — Q95</th><th>평균 가중치</th></tr></thead><tbody id="fia-modelFactorRows"></tbody></table></div><small>유효 표본 조건부 5~95 분위수. 평균은 중앙 구간 밖일 수 있으며 전체 분포나 가격 신뢰구간이 아닙니다.</small>
 <h3>변화점 진단</h3><p class="muted" id="fia-modelChangeStatus"></p><div class="factor-table-wrap"><table class="factor-history-table"><thead><tr><th>집단</th><th>최근 리셋</th><th>이전 리셋</th><th>최근 리셋 없음</th><th>이상치</th><th>제거 질량</th><th>갱신 수</th><th>마지막 성숙 시각</th></tr></thead><tbody id="fia-modelChangeRows"></tbody></table></div><small>실행 설정에 따른 관측치 구간별 사후 질량. 집단별 갱신 시계가 다르며 구조 변화나 레짐 전환의 확정 근거가 아닙니다.</small></div></section></div></div>
 <section id="factors">
- <div class="section-head"><div><div class="label">CROSS-MARKET RELATIONSHIP</div><h2>KOSPI200 대비 상관분석</h2></div><span class="subtag" id="factorWindowTag">60거래일 · 미국 전일</span></div>
- <div class="panel"><p class="factor-intro">KOSPI200 당일 수익률 대비 미국 전일 지표의 변동폭을 비교해 <strong>시장 간 커플링 정도</strong>를 측정해. 전일 종가 기준이며 인과·방향성 예측을 뜻하지 않아. Δr은 5거래일 전과의 차이이며 퍼센트가 아니야.</p>
+ <div class="section-head"><div><div class="label">CROSS-MARKET RELATIONSHIP</div><h2>KOSPI200 대비 상관분석</h2></div><span class="subtag" id="factorWindowTag">60거래일 · 시점 정렬</span></div>
+ <div class="panel"><p class="factor-intro">KOSPI200 당일 수익률 대비 사전에 정렬된 외부 지표의 변동폭을 비교해 <strong>시장 간 커플링 정도</strong>를 측정해. 전일 종가 기준이며 인과·방향성 예측을 뜻하지 않아. Δr은 5거래일 전과의 차이이며 퍼센트가 아니야.</p>
  <div class="factor-periods" id="factorPeriods" aria-label="상관계수 분석 기간"><button type="button" data-window="20">20거래일</button><button type="button" data-window="60" class="active">60거래일</button><button type="button" data-window="120">120거래일</button></div>
  <div class="factor-head"><span>비교 지표</span><span>현재 r</span><span>5일 Δr</span><span>베타 β</span></div><div id="factorRows"></div>
- <div class="trend-shell"><div class="trend-top"><strong>최근 8주 상관계수 추이</strong><small id="trendWindowCaption">60일 롤링 r · 주간 표본</small></div><div id="trendLegend" class="trend-legends"></div><div id="factorTrend" class="trend-canvas" aria-label="네 팩터의 최근 8주 상관계수 추이"></div><div class="trend-hint">각 선은 선택한 기간의 이동 상관계수를 매일 계산한 뒤 5거래일 간격으로 표시. 팩터를 누르면 해당 지표에 집중해 볼 수 있어.</div></div>
+ <div class="trend-shell"><div class="trend-top"><strong>최근 8주 상관계수 추이</strong><small id="trendWindowCaption">60일 롤링 r · 주간 표본</small></div><div id="trendLegend" class="trend-legends"></div><div id="factorTrend" class="trend-canvas" aria-label="다섯 팩터의 최근 8주 상관계수 추이"></div><div class="trend-hint">각 선은 선택한 기간의 이동 상관계수를 매일 계산한 뒤 5거래일 간격으로 표시. 팩터를 누르면 해당 지표에 집중해 볼 수 있어.</div></div>
  <div id="factorDetail" class="factor-detail" hidden></div>
  <div class="factor-source" id="factorMeta">일별 분석 데이터 연결 전</div>
  <div class="action-row"><button class="btn secondary" type="button" id="uploadCsv">일별 CSV 불러오기</button><input class="visually-hidden" type="file" id="csvFile" accept=".csv,text/csv"></div></div>
- <p class="section-caption">미국채 30년물은 일간 금리 변화(bp), 나머지는 일간 수익률(%)을 사용해. 따라서 금리 β의 단위는 KOSPI200 수익률 %p / 금리 1bp야. r의 부호 반전과 절댓값 변화는 별개로 표시해. 통계적 상관관계는 인과관계나 투자 신호가 아니야.</p>
+ <p class="section-caption">미국채 30년물은 일간 금리 변화(bp), 나머지는 일간 수익률(%)을 사용해. 따라서 금리 β의 단위는 KOSPI200 수익률 %p / 금리 1bp야. r의 부호 반전과 절댓값 변화는 별개로 표시해. 환율은 원/달러(USD/KRW) 기준이며, 국내 거래일별 판단 이전에 가용한 관측값을 중계 서버 또는 CSV 작성자가 정렬해야 합니다. 통계적 상관관계는 인과관계나 투자 신호가 아닙니다.</p>
 </section>
 </div>
 <div id="derivativeView" data-pro-view hidden>
@@ -140,9 +151,10 @@ const DEFINITIONS=[
  {id:'ndx',label:'전일 NASDAQ 100',sub:'NASDAQ · 전일 종가',unit:'pt',digits:2,prior:true},
  {id:'sox',label:'전일 필라델피아 반도체',sub:'PHLX SOX · 전일 종가',unit:'pt',digits:2,prior:true},
  {id:'us30y',label:'미국채 30년물 금리',sub:'미국 국채 수익률',unit:'%',digits:3,rate:true},
- {id:'wti',label:'WTI 선물',sub:'NYMEX · 근월물',unit:'$/bbl',digits:2}
+ {id:'wti',label:'WTI 선물',sub:'NYMEX · 근월물',unit:'$/bbl',digits:2},
+ {id:'usdkrw',label:'원·달러 환율',sub:'USD/KRW · 1달러당 원',unit:'원',digits:2}
 ];
-const FAC=[{id:'ndx',name:'NASDAQ 100',units:'K200 %p / NDX 1%p'},{id:'sox',name:'필라델피아 반도체',units:'K200 %p / SOX 1%p'},{id:'us30y',name:'미국채 30년물',units:'K200 %p / 금리 1bp'},{id:'wti',name:'WTI 선물',units:'K200 %p / WTI 1%p'}];
+const FAC=[{id:'ndx',name:'NASDAQ 100',units:'K200 %p / NDX 1%p'},{id:'sox',name:'필라델피아 반도체',units:'K200 %p / SOX 1%p'},{id:'us30y',name:'미국채 30년물',units:'K200 %p / 금리 1bp'},{id:'wti',name:'WTI 선물',units:'K200 %p / WTI 1%p'},{id:'usdkrw',name:'원·달러 환율',units:'K200 %p / USD/KRW 1%p'}];
 const state={factorFocus:'all',factorExpanded:null,factorWindow:60,mode:'demo',gateway:'',token:'',quotes:{},flows:{},options:null,daily:[],charts:{},latest:null,updated:null,selected:null,range:'1D',timer:null,polling:false,runId:0,dailySource:'none',dailyRequestRun:null,lastDailyAttempt:0,lastDailyFetch:0,dailyDayKey:'',closeRefreshKey:'',lastDashboardFetch:0};
 const sane=n=>typeof n==='number'&&Number.isFinite(n);
 const num=(n,d=2)=>sane(n)?n.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
@@ -168,7 +180,7 @@ function renderQuotes(){for(const d of DEFINITIONS){const q=state.quotes[d.id]||
  $('summary').textContent=demo?'모의 데이터 · 시장 전체 가상 데이터':mockDashboard()?'FIA 서버 연결 · 모의 데이터':live?'조회 전용 데이터 API · 지표별 갱신 시점 확인':'데이터 소스 미연결';}
 function pct(a,b){return sane(a)&&sane(b)&&b>0&&a>0?(a/b-1)*100:null;}
 // 입력 rows: 각 KR 거래일(정렬된 date)에 대응하는 KOSPI200 종가와, 그 전에 확정된 미국 전일 종가.
-// 이 코드는 날짜별 미국 시장 공표 시각 검증을 수행하지 않으므로, 중계 서버에서 시장 휴장일을 고려해 대응 관계를 확정해야 함.
+// FX 역시 판단 이전 가용값을 날짜별 정렬해야 한다. 공표시각/휴장일 검증은 중계 서버 또는 CSV 작성자의 책임이다.
 function observations(rows,id){
  const out=[];
  for(let i=1;i<rows.length;i++){
@@ -218,7 +230,7 @@ function changePercentile(rolling){
  if(history.length<40)return{pct:null,n:history.length,delta};
  return{pct:100*history.filter(v=>v<=Math.abs(delta)).length/history.length,n:history.length,delta};
 }
-const FAC_COLORS={ndx:'#72dabb',sox:'#84b4ff',us30y:'#ffc58c',wti:'#cb9cf8'};
+const FAC_COLORS={ndx:'#72dabb',sox:'#84b4ff',us30y:'#ffc58c',wti:'#cb9cf8',usdkrw:'#e9c587'};
 function rTrendLabel(now,was){
  if(!sane(now)||!sane(was))return '자료 부족';
  if(now*was<0)return '부호 전환';
@@ -360,12 +372,12 @@ function renderDetail(){const d=findDef(state.selected);if(!d)return;const q=sta
 }
 function closeDetail(){state.selected=null;$('detailCover').classList.remove('open');document.body.style.overflow='';}
 function seeded(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
-function demoHistory(){const rand=seeded(54347),arr=[];let k=2670,n=16500,s=3100,y=4.25,o=73.2;const now=new Date('2026-03-02T00:00:00Z');while(arr.length<190){if(now.getUTCDay()!==0&&now.getUTCDay()!==6){const z=(rand()-.5)*2;k*=(1+.0005+z*.010);n*=(1+.0008+z*.018+(rand()-.5)*.008);s*=(1+.0007+z*.022+(rand()-.5)*.012);y+=((rand()-.5)*.06-z*.01);o*=(1+z*.007+(rand()-.5)*.025);arr.push({date:now.toISOString().slice(0,10),kospi200:k,ndx:n,sox:s,us30y:y,wti:o});}now.setUTCDate(now.getUTCDate()+1);}return arr;}
+function demoHistory(){const rand=seeded(54347),fxRand=seeded(8143),arr=[];let fx=1350,k=2670,n=16500,s=3100,y=4.25,o=73.2;const now=new Date('2026-03-02T00:00:00Z');while(arr.length<190){if(now.getUTCDay()!==0&&now.getUTCDay()!==6){const z=(rand()-.5)*2;k*=(1+.0005+z*.010);n*=(1+.0008+z*.018+(rand()-.5)*.008);s*=(1+.0007+z*.022+(rand()-.5)*.012);y+=((rand()-.5)*.06-z*.01);o*=(1+z*.007+(rand()-.5)*.025);fx*=1+(-z*.002+(fxRand()-.5)*.005);arr.push({date:now.toISOString().slice(0,10),kospi200:k,ndx:n,sox:s,us30y:y,wti:o,usdkrw:fx});}now.setUTCDate(now.getUTCDate()+1);}return arr;}
 function demoChart(base,seed){const rand=seeded(seed),out={};const now=Date.now();for(const [key,n] of Object.entries({'1D':55,'5D':65,'1M':66,'3M':90,'1Y':180})){let start=base*(.96+.05*rand());const minutes={'1D':5,'5D':45,'1M':240,'3M':1440,'1Y':2880}[key];const a=[];for(let i=0;i<n;i++){start*=1+(rand()-.5)*.005;a.push({t:new Date(now-(n-1-i)*minutes*60000).toISOString(),close:start})}a[a.length-1].close=base;out[key]=a;}return out;}
-function setDemo(){state.runId++;state.mode='demo';state.updated=new Date().toISOString();const base={kospi:[3198.72,.61],k200f:[436.90,.75],ndx:[25184.25,-.42],sox:[6748.20,1.22],us30y:[4.765,-.28],wti:[72.56,-.83]};state.quotes={};state.charts={};for(const [i,d] of DEFINITIONS.entries()){const [val,p]=base[d.id];state.quotes[d.id]={value:val,pct:p,bp:d.rate?-.8:null,status:'demo',asof:state.updated,source:'가상 시세'};state.charts[d.id]=demoChart(val,2014+i*79);}state.quotes.k200spot={value:434.15,pct:.63,bp:null,status:'demo',asof:state.updated,source:'가상 KOSPI200 현물'};state.latest={basis:null};state.flows={kospi:{foreign:-1542,institution:2085,retail:-543,unit:'억원',asof:state.updated,source:'모의'},k200f:{foreign:2920,institution:-1635,retail:-1285,unit:'계약',asof:state.updated,source:'모의'}};state.options={callVolume:113500,putVolume:140200,callOI:182000,putOI:221000,expiry:'예시 월물',scope:'전체 행사가(모의)',status:'demo',source:'가상 시세',asof:state.updated};state.daily=demoHistory();state.dailySource='demo';paint();$('connectMessage').textContent='데모 보기 중 · 실제 데이터는 전혀 사용하지 않아.';}
+function setDemo(){state.runId++;state.mode='demo';state.updated=new Date().toISOString();const base={kospi:[3198.72,.61],k200f:[436.90,.75],ndx:[25184.25,-.42],sox:[6748.20,1.22],us30y:[4.765,-.28],wti:[72.56,-.83],usdkrw:[1350.00,.15]};state.quotes={};state.charts={};for(const [i,d] of DEFINITIONS.entries()){const [val,p]=base[d.id];state.quotes[d.id]={value:val,pct:p,bp:d.rate?-.8:null,status:'demo',asof:state.updated,source:'가상 시세'};state.charts[d.id]=demoChart(val,2014+i*79);}state.quotes.k200spot={value:434.15,pct:.63,bp:null,status:'demo',asof:state.updated,source:'가상 KOSPI200 현물'};state.latest={basis:null};state.flows={kospi:{foreign:-1542,institution:2085,retail:-543,unit:'억원',asof:state.updated,source:'모의'},k200f:{foreign:2920,institution:-1635,retail:-1285,unit:'계약',asof:state.updated,source:'모의'}};state.options={callVolume:113500,putVolume:140200,callOI:182000,putOI:221000,expiry:'예시 월물',scope:'전체 행사가(모의)',status:'demo',source:'가상 시세',asof:state.updated};state.daily=demoHistory();state.dailySource='demo';paint();$('connectMessage').textContent='데모 보기 중 · 실제 데이터는 전혀 사용하지 않아.';}
 function setEmpty(preserveCsv=false){state.runId++;state.mode='empty';state.updated=null;state.quotes={};state.flows={};state.options=null;state.latest={};state.charts={};if(!preserveCsv || state.dailySource!=='csv'){state.daily=[];state.dailySource='none';}clearInterval(state.timer);state.timer=null;paint();$('connectMessage').textContent='실시간 시세 연결 전입니다.';}
 function paint(){window.updateRegime?.(state.mode==='live'?state.latest?.regime:null);renderQuotes();renderOptions();renderFactors();if(state.selected)renderDetail();}
-function normalizeDaily(raw){if(!Array.isArray(raw))throw Error('daily rows 배열이 없어.');const seen=new Set();return raw.map(row=>{if(!row||typeof row.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.date)||new Date(row.date+'T00:00:00Z').toISOString().slice(0,10)!==row.date)throw Error('일자 형식 오류');if(seen.has(row.date))throw Error('중복 일자 '+row.date);seen.add(row.date);const x={date:row.date};for(const key of ['kospi200','ndx','sox','us30y','wti']){const v=row[key];x[key]=v===''||v===null||v===undefined?null:Number(v);if(x[key]!==null&&(!sane(x[key])||x[key]<=0))throw Error(key+' 값 오류: 양수 필요');}return x;}).sort((a,b)=>a.date.localeCompare(b.date));}
+function normalizeDaily(raw){if(!Array.isArray(raw))throw Error('daily rows 배열이 없어.');const seen=new Set();return raw.map(row=>{if(!row||typeof row.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.date)||new Date(row.date+'T00:00:00Z').toISOString().slice(0,10)!==row.date)throw Error('일자 형식 오류');if(seen.has(row.date))throw Error('중복 일자 '+row.date);seen.add(row.date);const x={date:row.date};for(const key of ['kospi200','ndx','sox','us30y','wti','usdkrw']){const v=row[key];x[key]=v===''||v===null||v===undefined?null:Number(v);if(x[key]!==null&&(!sane(x[key])||x[key]<=0))throw Error(key+' 값 오류: 양수 필요');}return x;}).sort((a,b)=>a.date.localeCompare(b.date));}
 function parseCSV(text){const lines=text.trim().replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(lines.length<2)throw Error('헤더 및 데이터 필요');const cols=lines[0].split(',').map(s=>s.trim().toLowerCase());for(const c of ['date','kospi200','ndx','sox','us30y','wti'])if(!cols.includes(c))throw Error('열 누락: '+c);const rows=lines.slice(1).map(line=>{const xs=line.split(',');const row={};cols.forEach((k,i)=>row[k]=(xs[i]||'').trim());return row;});return normalizeDaily(rows);}
 async function getJSON(path,abortMs=10000){const c=new AbortController(),timer=setTimeout(()=>c.abort(),abortMs);try{const resp=await fetch(state.gateway+path,{method:'GET',headers:{'Accept':'application/json',...(state.token?{'Authorization':'Bearer '+state.token}:{})},signal:c.signal,cache:'no-store'});if(!resp.ok)throw Error('HTTP '+resp.status);return await resp.json();}finally{clearTimeout(timer);}}
 function normalizePayload(payload){if(!payload||!payload.quotes||typeof payload.quotes!=='object')throw Error('quotes 객체가 없어.');const quotes={};for(const d of [...DEFINITIONS,{id:'k200spot'}]){const q=payload.quotes[d.id];if(!q)continue;const v=Number(q.value),p=q.pct===null||q.pct===undefined?null:Number(q.pct),bp=q.bp===null||q.bp===undefined?null:Number(q.bp);const ts=q.asof&&Number.isFinite(Date.parse(q.asof))?q.asof:null;quotes[d.id]={value:q.value!==null&&q.value!==undefined&&sane(v)&&v>0?v:null,pct:sane(p)?p:null,bp:sane(bp)?bp:null,status:ts&&Date.parse(ts)<=Date.now()+300000?String(q.status||'unknown'):'unknown',asof:ts,source:String(q.source||'')};}
@@ -434,7 +446,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('detailClose').addEventListener('click',closeDetail);$('detailCover').addEventListener('click',e=>{if(e.target===$('detailCover'))closeDetail()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});$('chartControls').addEventListener('click',e=>{const b=e.target.closest('button[data-range]');if(!b||!state.selected)return;state.range=b.dataset.range;for(const el of $('chartControls').children)el.classList.toggle('selected',el===b);renderDetail();if(state.mode==='live')loadSeries(state.selected,state.range);});
 $('refresh').addEventListener('click',()=>{if(state.mode==='live'){poll();refreshIfNeeded(true).catch(()=>{});}else if(state.mode==='demo')toast('데모 데이터: 실제 시세로 갱신되지 않아.');else toast('데이터를 먼저 연결해.')});$('connect').addEventListener('click',connect);$('demo').addEventListener('click',()=>{clearInterval(state.timer);state.timer=null;setDemo();toast('모의 데이터 표시')});$('empty').addEventListener('click',()=>{setEmpty();toast('미연결 화면으로 전환')});
 $('uploadCsv').addEventListener('click',()=>$('csvFile').click());$('csvFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{state.daily=parseCSV(await file.text());state.dailySource='csv';renderFactors();toast('CSV '+state.daily.length+'행을 불러왔어.');}catch(err){toast('CSV 오류: '+err.message)}finally{e.target.value='';}});
-$('downloadTemplate').addEventListener('click',()=>blobDownload('k200_daily_template.csv','date,kospi200,ndx,sox,us30y,wti\n', 'text/csv;charset=utf-8'));
+$('downloadTemplate').addEventListener('click',()=>blobDownload('k200_daily_template.csv','date,kospi200,ndx,sox,us30y,wti,usdkrw\n', 'text/csv;charset=utf-8'));
 </script>
 <script src="./regime.js"></script>
 <script src="./fia-contract.js"></script>
