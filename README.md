@@ -1,0 +1,7 @@
+# K200 Pulse
+
+Read-only market monitor and FIA research workspace. Starts offline. Settings provides a labelled synthetic demo and read-only gateway connection. FIA research files remain in browser memory; no live FIA delivery is implemented. Formal and research regimes remain separate.
+
+Optional quotes.usdkrw uses the existing quote schema (KRW per USD). Daily CSV/API may include usdkrw; old CSVs remain valid. Producers must align observations to values available before the decision cutoff. The browser does not certify point-in-time provenance.
+
+Run `node tests/pro-workspace.test.cjs` and `node tests/research-contract.test.cjs`. These are contract tests, not real-browser or live gateway tests.

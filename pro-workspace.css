@@ -52,3 +52,15 @@
 /* Keep the two header controls reachable on narrow mobile screens. */
 .brand{min-width:0}.brand>div:last-child{min-width:0}.header-actions{flex-shrink:0}.brand .eyebrow{overflow-wrap:anywhere}
 @media(max-width:360px){.brand-name{font-size:19px}.brand .eyebrow{font-size:8px}.header-actions{gap:5px}.header-actions .iconbtn{width:35px;height:35px}}
+
+/* Beta landing */
+.pro-market-fia{padding:18px;background:#132436;border-color:#3a5366}
+.beta-regime{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:14px 0}
+.beta-regime>div{padding:14px;background:#0e1a29;border-radius:11px;border:1px solid var(--stroke);min-width:0}
+.beta-regime small{display:block;color:#a8bdcc;font-size:12px;margin-bottom:7px}
+.beta-regime b{font-size:clamp(21px,5vw,30px);overflow-wrap:anywhere}
+.beta-empty{padding:14px 12px;margin-top:12px;background:#101b2b;border:1px solid var(--stroke);border-radius:10px}
+.beta-empty p,.beta-help p{font-size:12px;line-height:1.65;color:#b0c2d0;margin:8px 0 0}
+.beta-help{margin-top:12px;padding:12px;border:1px solid var(--stroke);border-radius:10px;background:#101e2e}
+.beta-help summary{cursor:pointer;color:#bcd3e1;font-weight:700;font-size:12px}
+@media(min-width:1000px){.app{max-width:1160px;padding-left:32px;padding-right:32px}.bottom.pro-bottom{max-width:1160px}.market-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pro-market-fia .section-head h2{font-size:22px}.fia-workspace .panel{padding:20px}.pro-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet{max-width:920px}}

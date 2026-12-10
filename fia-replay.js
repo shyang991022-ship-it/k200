@@ -19,6 +19,10 @@
     if(!embedded)return;
     const r=data?.rows[data.rows.length-1];
     $('market-values').hidden=!r;
+    $('market-empty').hidden=Boolean(r);
+    set('market-regime',label(regime,r?.regime),r?.regime==='bullish'?'up':r?.regime==='bearish'?'down':'');
+    set('market-regime-status',r?label(status,r.regime_status):'','note');
+    set('market-risk',label(risk,r?.risk));
     set('market-status',r?data.target_id.toUpperCase()+' · '+stamp(r.decision_at)+' · 파일 최신 판단':'연구 파일 미연동','note');
     set('market-direction',r?.direction===1?'상승':r?.direction===-1?'하락':r?'판단 유보':'—',r?.direction===1?'up':r?.direction===-1?'down':'');
     set('market-probability',pct(r?.effective_probability??null));
