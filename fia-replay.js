@@ -383,6 +383,42 @@
     $('syncNow').addEventListener('click',refreshSync);
     $('syncStop').addEventListener('click',stopSync);
   }
+  if(embedded){
+    const field=id=>document.getElementById(id);
+    const status=message=>{field('feedbackStatus').textContent=message;};
+    function feedbackPayload(){
+      const category=field('feedbackCategory').value,rating=Number(field('feedbackRating').value),message=field('feedbackMessage').value.trim();
+      if(!['market','fia','factor','validation','derivatives','general'].includes(category)||!Number.isInteger(rating)||rating<1||rating>5||message.length>1000)throw Error('평가 대상과 만족도를 선택하십시오.');
+      return {category,rating,message};
+    }
+    let sending=false;
+    field('feedbackSend').addEventListener('click',async()=>{
+      if(sending)return;
+      let timeout,controller;
+      try{
+        const payload=feedbackPayload();
+        if(!sync)throw Error('연구 서버 미연결 · JSON 내보내기 이용');
+        const config=sync;
+        sending=true;field('feedbackSend').disabled=true;
+        controller=new AbortController();timeout=window.setTimeout(()=>controller.abort(),15000);
+        const res=await window.fetch(config.url+'/api/v1/research/feedback',{method:'POST',headers:{Authorization:'Bearer '+config.token,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload),credentials:'omit',redirect:'error',cache:'no-store',signal:controller.signal});
+        if(res.status!==201)throw Error('HTTP '+res.status);
+        const receipt=await res.json();
+        if(!receipt||typeof receipt.receipt_id!=='string'||!/^[a-f0-9]{32}$/.test(receipt.receipt_id))throw Error('접수 확인 불가');
+        status('접수 완료 · '+receipt.receipt_id);
+      }catch(err){status('접수 미확인 · '+(err.name==='AbortError'?'응답 시간 초과':err.message));}
+      finally{if(timeout!==undefined)window.clearTimeout(timeout);sending=false;field('feedbackSend').disabled=false;}
+    });
+    field('feedbackDownload').addEventListener('click',()=>{
+      try{
+        const payload=feedbackPayload();
+        const blob=new Blob([JSON.stringify({schema_version:'k200.ux.feedback.v1',...payload},null,2)],{type:'application/json'});
+        const url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;a.download='k200-beta-feedback.json';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+        status('JSON 내보내기 · 서버 전송 없음');
+      }catch(err){status(err.message);}
+    });
+  }
   $('file').addEventListener('change',async e=>{
     if(embedded)stopSync();
     const current=++loadId;data=null;dataOrigin='file';setDashboard(false);resetDiagnostics();resetPerformance();resetModel();resetIntegrity();

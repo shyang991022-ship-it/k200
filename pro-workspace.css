@@ -81,3 +81,13 @@
 .fia-workspace .factor-history-table th{background:#f4f7fa;font-weight:650;color:#45586e}
 .fia-workspace .factor-history-table td{font-size:13px;padding:11px 8px}
 .fia-workspace .factor-history-table tbody tr:nth-child(even){background:#f9fafc}
+
+/* Quiet research footer and explicit beta feedback. */
+.research-footer{margin:34px 0 12px;padding:20px 2px 0;border-top:1px solid var(--stroke);color:#526276;font-size:12px;line-height:1.6}
+.footer-brand{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.footer-brand strong{font-size:15px;color:#17263a;font-weight:750}.footer-brand span{font-size:11px}
+.research-footer>p{margin:5px 0 14px}
+.feedback-panel{border:1px solid var(--stroke);background:#fff;border-radius:8px;padding:12px 14px;max-width:680px}
+.feedback-panel summary{cursor:pointer;color:#184e93;font-weight:650}
+.feedback-fields{display:grid;gap:8px;margin-top:12px}.feedback-fields label{color:#33465e;font-weight:650}
+.feedback-fields select,.feedback-fields textarea{font:inherit;color:#17263a;background:#fff;border:1px solid #c7d3e1;border-radius:6px;padding:10px;width:100%;max-width:100%}
+.feedback-fields textarea{resize:vertical}.feedback-note{margin:2px 0;color:#526276}#feedbackStatus{margin:0;overflow-wrap:anywhere}

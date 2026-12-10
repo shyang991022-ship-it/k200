@@ -13,3 +13,5 @@ Performance v2 adds an optional NDX raw-return-sign baseline. Compare FIA and ND
 The default UI uses a light research-terminal palette (white panels, navy accent, green positive and red negative). Standalone replay uses the same visual conventions. Research qualifiers and data-state distinctions are preserved.
 
 Optional private research sync: enter an approved HTTPS research gateway origin and bearer token in the FIA tab. The client requests /api/v1/research/latest every 60 seconds while the page is open, verifies the complete package before rendering, keeps the last valid snapshot on failed refresh, and labels the source as historical research. Stop or manual file import disables sync; tokens are session-memory only. No live forecast publication is enabled.
+
+Beta feedback is explicit only: category, 1–5 rating, optional message. Submit requires connected private research server with feedback route enabled; local JSON export is available without a connection. No automatic telemetry, account identity, tokens or research data in the feedback payload. Server retention and rate limits require operator configuration.
