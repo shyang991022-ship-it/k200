@@ -96,8 +96,8 @@ body{font-size:14px;line-height:1.5}
 <p class="subtitle" id="summary">데이터 소스: 미연결 · KIS / 외부 데이터 API 연결 전</p>
  <section class="panel pro-market-fia" aria-label="FIA 시장 판단">
   <div class="section-head"><div><div class="label">FIA · MARKET OUTLOOK</div><h2>시장 판단</h2></div><span class="subtag">연구 전용</span></div>
-  <p id="fia-market-status" class="note" role="status">연구 파일 미연동</p>
-  <div id="fia-market-empty" class="beta-empty"><strong>FIA 분석 데이터 미연동</strong><p>연구 파일을 불러와 과거 레짐과 익일 전망을 조회합니다. 자동 연동 미지원.</p></div>
+  <p id="fia-market-status" class="note" role="status">연구 파일 미연동</p><p id="fia-market-sync" class="note" role="status">자동 연동 꺼짐</p>
+  <div id="fia-market-empty" class="beta-empty"><strong>FIA 분석 데이터 미연동</strong><p>연구 서버 연결 또는 파일 불러오기.</p></div>
   <div id="fia-market-values" hidden>
    <div class="beta-regime"><div><small>정식 레짐</small><b id="fia-market-regime">—</b><p id="fia-market-regime-status" class="note"></p></div><div><small>시장 위험</small><b id="fia-market-risk">—</b></div></div>
    <div class="pro-summary-grid"><div><small>다음 1거래일 방향</small><b id="fia-market-direction">—</b></div><div><small>방향 적중 확률 추정</small><b id="fia-market-probability">—</b></div><div><small>절대 신뢰도</small><b id="fia-market-grade">—</b></div><div><small>연구용 MA 레짐 (미승인)</small><b id="fia-market-candidate">—</b></div></div>
@@ -113,7 +113,11 @@ body{font-size:14px;line-height:1.5}
  <p class="note">지표 선택 시 상세 차트와 수급 조회(KOSPI·KOSPI200 선물). 시세와 수급의 기준 시각은 다를 수 있습니다. 시장 요약은 예측 신호가 아닙니다.</p>
 </section>
 </div>
-<div id="fiaView" data-pro-view hidden><div class="fia-workspace"><div class="section-head"><div><div class="label">FIA · RESEARCH</div><h2>FIA 시장 판단</h2></div><span class="subtag">PRO BETA</span></div><p class="note">과거 연구 결과 · 실시간 예측 아님</p><section class="panel"><h2>FIA 산출물 불러오기</h2><p class="notice">연구 전용 · 정식 운용 미승인 · 주문 미지원</p><label for="fia-file">FIA 통합 연구 패키지 또는 Market Preview JSON 파일</label><p><input id="fia-file" type="file" accept=".json,application/json"></p><small>파일은 브라우저 메모리에서만 처리합니다. 통합 패키지 해시 검증은 HTTPS 환경에서 수행하며, 출처 인증은 별개입니다.</small><p id="fia-status" role="status" aria-live="polite">연구 파일 선택 대기</p></section><div id="fia-dashboard" hidden><section class="panel"><h2>판단 시점 선택</h2><div class="controls"><button id="fia-prev" type="button" aria-label="이전 판단">이전</button><select id="fia-date" aria-label="판단 시점"></select><button id="fia-next" type="button" aria-label="다음 판단">다음</button></div><p><input type="range" id="fia-slider" min="0" value="0" aria-label="과거 판단 이동"></p><small id="fia-position"></small><p class="muted" id="fia-scope"></p></section>
+<div id="fiaView" data-pro-view hidden><div class="fia-workspace"><div class="section-head"><div><div class="label">FIA · RESEARCH</div><h2>FIA 시장 판단</h2></div><span class="subtag">PRO BETA</span></div><p class="note">과거 연구 결과 · 실시간 예측 아님</p><section class="panel"><h2>연구 서버 연동</h2><p class="notice">연구 결과 전용 · 실시간 예측 아님</p>
+<label for="fia-syncUrl">연구 서버 기본 주소 (HTTPS)</label><p><input class="field" id="fia-syncUrl" type="url" placeholder="https://research.example.com" autocomplete="off" spellcheck="false"></p>
+<label for="fia-syncToken">연구 서버 접근 토큰</label><p><input class="field" id="fia-syncToken" type="password" autocomplete="off" spellcheck="false"></p>
+<div class="action-row"><button type="button" class="btn" id="fia-syncStart">자동 연동 시작</button><button type="button" id="fia-syncNow" disabled>지금 갱신</button><button type="button" id="fia-syncStop" disabled>연동 중지</button></div>
+<p id="fia-syncStatus" class="muted" role="status">자동 연동 꺼짐</p><small>60초 간격 조회. 주소·토큰은 브라우저 메모리에만 유지됩니다. 연결 실패 시 마지막 검증 결과를 유지합니다.</small></section><section class="panel"><h2>FIA 산출물 불러오기</h2><p class="notice">연구 전용 · 정식 운용 미승인 · 주문 미지원</p><label for="fia-file">FIA 통합 연구 패키지 또는 Market Preview JSON 파일</label><p><input id="fia-file" type="file" accept=".json,application/json"></p><small>파일은 브라우저 메모리에서만 처리합니다. 통합 패키지 해시 검증은 HTTPS 환경에서 수행하며, 출처 인증은 별개입니다.</small><p id="fia-status" role="status" aria-live="polite">연구 파일 선택 대기</p></section><div id="fia-dashboard" hidden><section class="panel"><h2>판단 시점 선택</h2><div class="controls"><button id="fia-prev" type="button" aria-label="이전 판단">이전</button><select id="fia-date" aria-label="판단 시점"></select><button id="fia-next" type="button" aria-label="다음 판단">다음</button></div><p><input type="range" id="fia-slider" min="0" value="0" aria-label="과거 판단 이동"></p><small id="fia-position"></small><p class="muted" id="fia-scope"></p></section>
 <section class="panel"><h2>시장 개요</h2><div class="grid">
 <div class="metric"><span>연구용 MA 레짐</span><b id="fia-candidate"></b><p class="muted" id="fia-candidateStatus"></p></div>
 <div class="metric"><span>다음 1거래일 방향</span><b id="fia-direction"></b></div>
