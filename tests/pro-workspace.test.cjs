@@ -71,7 +71,18 @@ async function exercise(src, digest) {
       check(get('syncToken').value==='','token not retained in input');
       raw=JSON.stringify({broken:true});await get('syncNow').fire('click');
       check(!get('dashboard').hidden&&get('syncStatus').textContent.includes('기존 자료 유지'),'invalid server replacement preserves verified package');
+      els.feedbackCategory.value='general';els.feedbackRating.value='4';els.feedbackMessage.value='UI feedback';
+      const priorFetch=win.fetch;let feedbackCalls=0;
+      win.fetch=async(url,opts)=>{
+        if(opts.method!=='POST')return priorFetch(url,opts);
+        feedbackCalls++;check(url==='https://research.example.com/api/v1/research/feedback'&&opts.headers.Authorization==='Bearer '+'x'.repeat(32),'authenticated feedback');
+        const p=JSON.parse(opts.body);check(Object.keys(p).sort().join(',')==='category,message,rating'&&p.rating===4,'minimal explicit feedback');
+        return {status:201,json:async()=>({receipt_id:'a'.repeat(32)})};
+      };
+      check(feedbackCalls===0,'no implicit feedback');
+      await els.feedbackSend.fire('click');check(feedbackCalls===1&&els.feedbackStatus.textContent.includes('접수 완료'),'explicit feedback receipt');
       await get('syncStop').fire('click');await get('syncNow').fire('click');check(calls===2,'stop prevents requests');
+      await els.feedbackSend.fire('click');check(feedbackCalls===1&&els.feedbackStatus.textContent.includes('미연결'),'offline does not transmit feedback');
     }
     await get('file').fire('change',fileEvent(pkg));
     check(!get('dashboard').hidden,'package dashboard visible: '+get('status').textContent);
