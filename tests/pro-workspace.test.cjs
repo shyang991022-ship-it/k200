@@ -30,7 +30,7 @@ async function exercise(src, digest) {
     const tabs=embedded?viewIds.slice(0,5).map(v=>{const n=new Node('button');n.dataset.proOpen=v;return n;}):[];
     const doc={getElementById:id=>els[id]??null,createElement:tag=>new Node(tag),createElementNS:(_,tag)=>new Node(tag),createDocumentFragment:()=>new Node('fragment'),
       querySelectorAll:s=>s==='[data-pro-view]'?viewIds.map(id=>Object.assign(els[id],{id})):s==='.pro-bottom [data-pro-open]'||s==='[data-pro-open]'?tabs:[]};
-    const win={scrollTo(){}};
+    const win={scrollTo(){},setInterval(){return 1;},clearInterval(){},setTimeout(){return 2;},clearTimeout(){},fetch:async()=>{throw Error('mock disconnected');}};
     return {els,get,tabs,doc,win};
   }
   const globals={};
@@ -60,7 +60,19 @@ async function exercise(src, digest) {
     const {els,get,tabs,doc,win}=mock(embedded?html:src['fia-replay.html'],embedded);
     new Function('document','window',...Object.keys(globals),src['fia-replay.js'])(doc,win,...Object.values(globals));
     if(embedded)new Function('document','window',src['pro-workspace.js'])(doc,win);
-    if(embedded){await tabs[1].fire('click');check(!els.fiaView.hidden&&els.marketView.hidden,'FIA tab');}
+    if(embedded){
+      await tabs[1].fire('click');check(!els.fiaView.hidden&&els.marketView.hidden,'FIA tab');
+      const stream=text=>{let sent=false;return {getReader:()=>({read:async()=>sent?{done:true}:(sent=true,{done:false,value:new TextEncoder().encode(text)}),releaseLock(){},cancel:async()=>{}})}};
+      let raw=JSON.stringify(pkg), calls=0;
+      win.fetch=async(url,opts)=>{calls++;check(url==='https://research.example.com/api/v1/research/latest'&&opts.headers.Authorization==='Bearer '+'x'.repeat(32)&&opts.redirect==='error','authenticated research request');return {ok:true,headers:{get:()=>null},body:stream(raw)};};
+      get('syncUrl').value='https://research.example.com';get('syncToken').value='x'.repeat(32);
+      await get('syncStart').fire('click');
+      check(calls===1&&!get('dashboard').hidden&&get('market-status').textContent.includes('서버 수신'),'automatic package load: '+get('syncStatus').textContent);
+      check(get('syncToken').value==='','token not retained in input');
+      raw=JSON.stringify({broken:true});await get('syncNow').fire('click');
+      check(!get('dashboard').hidden&&get('syncStatus').textContent.includes('기존 자료 유지'),'invalid server replacement preserves verified package');
+      await get('syncStop').fire('click');await get('syncNow').fire('click');check(calls===2,'stop prevents requests');
+    }
     await get('file').fire('change',fileEvent(pkg));
     check(!get('dashboard').hidden,'package dashboard visible: '+get('status').textContent);
     check(get('integrityHashes').textContent==='6 / 6','six components');
