@@ -6,8 +6,8 @@
 
   style.textContent = `
     .regime-panel {
-      background: #111b2c;
-      border: 1px solid #263449;
+      background: #ffffff;
+      border: 1px solid #d9e1ea;
       border-radius: 16px;
       padding: 16px;
       margin: 16px 0;
@@ -21,7 +21,7 @@
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 1px;
-      color: #94a3b8;
+      color: #526276;
     }
 
     .regime-grid {
@@ -34,25 +34,25 @@
     }
 
     .regime-cell + .regime-cell {
-      border-left: 1px solid #263449;
+      border-left: 1px solid #d9e1ea;
     }
 
     .regime-label {
       font-size: 12px;
-      color: #94a3b8;
+      color: #526276;
       margin-bottom: 8px;
     }
 
     .regime-value {
       font-size: 26px;
       font-weight: 700;
-      color: #e2e8f0;
+      color: #17263a;
     }
 
     .regime-footer {
       margin-top: 14px;
       font-size: 10px;
-      color: #64748b;
+      color: #526276;
     }
   `;
 
@@ -100,9 +100,9 @@
   }
 
   const regimes = {
-    bullish: ["상승", "#22c55e"],
-    sideways: ["횡보", "#eab308"],
-    bearish: ["하락", "#ef4444"]
+    bullish: ["상승", "#13745b"],
+    sideways: ["횡보", "#8a5a0a"],
+    bearish: ["하락", "#b52c42"]
   };
 
   const confidence = {
@@ -121,7 +121,7 @@
 
     if (!Array.isArray(result) || typeof level !== "string") {
       value.textContent = "미판정";
-      value.style.color = "#94a3b8";
+      value.style.color = "#526276";
       conf.textContent = "—";
       status.textContent = "FIA 엔진 연결 대기";
       return;
