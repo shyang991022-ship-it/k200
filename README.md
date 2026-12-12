@@ -25,3 +25,5 @@ The latest card shows the latest record; the FIA replay shows the selected recor
 Formal regime is separately labelled. This is a research presentation, not a live
 pre-market forecast or a strategy recommendation. Requires FIA's optional
 sub-regime research package export for new fields.
+
+Public historical beta: the market page automatically loads the allowlisted same-origin `fia-public-latest.json` on open and every five minutes while visible. No token or private research package is involved. A missing or invalid snapshot is labelled; the last valid in-session snapshot is retained. This does not enable live forecast issuance. Configure FIA's opt-in public projection and static delivery separately; no real snapshot is committed. Run `node tests/public-beta.test.cjs`.
