@@ -15,6 +15,39 @@
   const label = (obj,key) => own(obj,key) ? obj[key] : '미확인';
   const stamp = v => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(v))+' KST';
   let data = null, index = 0, loadId = 0, dataOrigin='file';
+  const bands={very_high:'VERY HIGH',high:'HIGH',medium:'MEDIUM',low:'LOW',very_low:'VERY LOW',unknown:'미확인'};
+  const relative=r=>label(bands,FiaContract.relativeBand(r?.relative_percentile??null));
+  const strength={high:'강',low:'약'};
+  const methods={range_shift:'가격 범위',standardized:'표준화 추세',slope:'회귀 기울기'};
+  function renderSub(prefix,r){
+    const sub=r?.research_regime_sub, ok=sub?.status==='unapproved_candidate';
+    const dec=v=>typeof v==='number'&&Number.isFinite(v)?v.toFixed(3):'—';
+    const rg=v=>v==='bullish'?'up':v==='bearish'?'down':'';
+    set(prefix+'sub-base',label(regime,r?.research_regime_candidate),rg(r?.research_regime_candidate));
+    set(prefix+'sub-candidate',ok?label(regime,sub.sub_regime):'—',ok?rg(sub.sub_regime):'');
+    set(prefix+'sub-persistence',ok?label(grade,sub.persistence_grade):'—');
+    set(prefix+'sub-vol',ok?label(strength,sub.volatility_strength):'—');
+    set(prefix+'sub-er',dec(ok?sub.er:null));
+    set(prefix+'sub-er5',dec(ok?sub.er5:null));
+    set(prefix+'sub-er20',dec(ok?sub.er20:null));
+    set(prefix+'sub-rv',pct(ok?sub.annualized_volatility:null));
+    set(prefix+'sub-rv-ref',pct(ok?sub.volatility_median:null));
+    set(prefix+'sub-status',ok?'연구용 미승인 · '+label(methods,sub.sub_method):sub?'서브 레짐 산출 불가':'서브 레짐 미전송','note');
+  }
+  function renderMarketFactors(r){
+    const body=$('market-factors');body.replaceChildren();
+    if(!r)return;
+    const fs=diagnostics?.rows[data.rows.length-1]?.factors;
+    const names=Object.keys(r).filter(k=>k.startsWith('weight:')).map(k=>k.slice(7)).sort();
+    for(const name of names){
+      const f=fs?.find(v=>v.factor_id===name);
+      const tr=document.createElement('tr');
+      for(const v of [name,'미전송',typeof f?.correlation==='number'?f.correlation.toFixed(3):'—']){
+        const td=document.createElement('td');td.textContent=v;tr.append(td);
+      }
+      body.append(tr);
+    }
+  }
   function renderMarketPreview(){
     if(!embedded)return;
     const r=data?.rows[data.rows.length-1];
@@ -28,6 +61,12 @@
     set('market-probability',pct(r?.effective_probability??null));
     set('market-grade',label(grade,r?.absolute_grade));
     set('market-candidate',label(regime,r?.research_regime_candidate),r?.research_regime_candidate==='bullish'?'up':r?.research_regime_candidate==='bearish'?'down':'');
+    renderSub('market-',r);
+    set('market-relative',relative(r));
+    renderMarketFactors(r);
+    const sub=r?.research_regime_sub;
+    const parts=r?['기본 '+label(regime,r.research_regime_candidate),sub?.status==='unapproved_candidate'?'보조 '+label(regime,sub.sub_regime)+' · 지속성 '+label(grade,sub.persistence_grade)+' · 변동성 '+label(strength,sub.volatility_strength):'서브 진단 없음','종가 방향 '+(r.direction===1?'상승':r.direction===-1?'하락':'유보')]:[];
+    set('market-conclusion',parts.join(' / ')||'—','note');
   }
   function setDashboard(visible){
     $('dashboard').hidden=!visible;
@@ -56,6 +95,7 @@
     $('diagnosticPanel').hidden=true;set('diagnosticStatus','진단 파일 미연동','muted');
   }
   function renderDiagnostics(){
+    if(embedded)renderMarketPreview();
     $('diagnosticPanel').hidden=!diagnostics||!data;
     if(!diagnostics||!data)return;
     const f=diagnostics.rows[index].factors.find(v=>'weight:'+v.factor_id===$('factorPick').value);
@@ -288,7 +328,8 @@
     set('candidateStatus',label(status,r.research_regime_status),'muted');
     set('direction',r.direction===1?'상승':r.direction===-1?'하락':'판단 유보',r.direction===1?'up':r.direction===-1?'down':'');
     set('probability',pct(r.effective_probability));set('source',label(source,r.probability_source),'muted');
-    set('grade',label(grade,r.absolute_grade));set('relative','상대 백분위 '+pct(r.relative_percentile),'muted');
+    set('grade',label(grade,r.absolute_grade));set('relative',relative(r)+' · 상대 백분위 '+pct(r.relative_percentile),'muted');
+    renderSub('',r);
     set('regime',label(regime,r.regime),cls(r.regime));set('regimeStatus',label(status,r.regime_status),'muted');
     set('risk',label(risk,r.risk));set('predictability',label(grade,r.regime_predictability));
     set('forced',yes(r.regime_forced_low)+' / '+yes(r.regime_review));set('transition','전환 증거 확인: '+yes(r.regime_transition_evidence_confirmed)+' · 전환 대기: '+yes(r.regime_transition_pending),'muted');
