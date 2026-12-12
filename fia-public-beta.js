@@ -8,11 +8,11 @@
   const strength={high:'강',low:'약'};
   const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   const en=(v,o)=>v===null||typeof v==='string'&&has(o,v);
-  const time=v=>{if(typeof v!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/.test(v)||!Number.isFinite(Date.parse(v)))throw Error('시각 형식 오류');return Date.parse(v);};
+  const time=v=>{if(typeof v!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}\+00:00$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v).toISOString()!==v.slice(0,23)+'Z')throw Error('시각 형식 오류');return v;};
   function validate(p, now=Date.now()){
     if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).sort().join(' ')!==keys.join(' ')||p.schema_version!==SCHEMA||p.data_mode!=='historical_research'||p.target_id!=='kospi'||p.horizon!==1)throw Error('공개 산출물 규격 오류');
     const cutoff=time(p.as_of),decision=time(p.decision_at);
-    if(decision>cutoff||cutoff>now)throw Error('시각 순서 오류');
+    if(decision>cutoff||cutoff>new Date(now).toISOString().replace('Z','000+00:00'))throw Error('시각 순서 오류');
     if(![null,1,-1].includes(p.direction)||!(p.probability===null||typeof p.probability==='number'&&Number.isFinite(p.probability)&&p.probability>=0&&p.probability<=1)||!en(p.absolute_grade,grades)||!en(p.relative_grade,relative)||!en(p.base_regime,regimes)||!en(p.sub_regime,regimes)||!en(p.persistence_grade,grades)||!en(p.volatility_strength,strength))throw Error('공개 산출물 값 오류');
     return p;
   }
