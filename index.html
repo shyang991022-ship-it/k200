@@ -94,6 +94,24 @@ body{font-size:14px;line-height:1.5}
 <div id="marketView" data-pro-view>
 <div class="banner" id="banner"><strong>OFFLINE</strong><span>시장 데이터 미연결 · 설정에서 데이터 연결 또는 데모 선택</span></div>
 <p class="subtitle" id="summary">데이터 소스: 미연결 · KIS / 외부 데이터 API 연결 전</p>
+ <section class="panel pro-market-fia" aria-label="FIA 공개 연구 브리핑">
+  <div class="section-head"><div><div class="label">FIA · PUBLIC BETA</div><h2>공개 시장 연구 브리핑</h2></div><span class="subtag">과거 연구</span></div>
+  <p id="public-fia-status" class="note" role="status">공개 자료 확인 중</p>
+  <div id="public-fia-values" hidden>
+    <p class="note">판단 시각 <b id="public-fia-decision">—</b> · 연구 컷오프 <b id="public-fia-cutoff">—</b> · KOSPI</p>
+    <div class="pro-summary-grid">
+      <div class="metric"><small>기본 레짐 (연구용)</small><b id="public-fia-base">—</b></div>
+      <div class="metric"><small>보조 레짐 (연구용)</small><b id="public-fia-sub">—</b></div>
+      <div class="metric"><small>레짐 지속성 등급</small><b id="public-fia-persistence">—</b></div>
+      <div class="metric"><small>변동성 강도</small><b id="public-fia-volatility">—</b></div>
+      <div class="metric"><small>1거래일 방향</small><b id="public-fia-direction">—</b></div>
+      <div class="metric"><small>방향 적중 확률 추정</small><b id="public-fia-probability">—</b></div>
+      <div class="metric"><small>절대 신뢰도</small><b id="public-fia-grade">—</b></div>
+      <div class="metric"><small>상대 신뢰도</small><b id="public-fia-relative">—</b></div>
+    </div>
+  </div>
+  <p class="note">과거 연구 결과이며 실시간 예측 또는 매매 신호가 아닙니다. 연구용 레짐과 정식 레짐은 별개입니다. 지속성 등급은 확률이 아닙니다.</p>
+ </section>
  <section class="panel pro-market-fia" aria-label="FIA 시장 판단">
   <div class="section-head"><div><div class="label">FIA · MARKET OUTLOOK</div><h2>시장 판단</h2></div><span class="subtag">연구 전용</span></div>
   <p id="fia-market-status" class="note" role="status">연구 파일 미연동</p><p id="fia-market-sync" class="note" role="status">자동 연동 꺼짐</p>
@@ -516,5 +534,6 @@ $('downloadTemplate').addEventListener('click',()=>blobDownload('k200_daily_temp
 <script src="./fia-research-package.js"></script>
 <script src="./fia-replay.js"></script>
 <script src="./pro-workspace.js"></script>
+<script src="./fia-public-beta.js"></script>
 </body>
 </html>
