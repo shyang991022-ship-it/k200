@@ -45,13 +45,45 @@
   const risk={normal:true,caution:true,defensive:true,unknown:true};
   const source={legacy:true,augmented:true,unavailable:true};
   const validRegime=v=>v===null||['bullish','sideways','bearish'].includes(v);
+  function relativeBand(q){
+    if(q===null||q===undefined)return 'unknown';
+    if(!prob(q))throw Error('상대 신뢰도 범위 오류');
+    return q>=.90?'very_high':q>=.80?'high':q>=.60?'medium':q>=.40?'low':'very_low';
+  }
+  function validateSub(r){
+    const present=own(r,'research_regime_sub'), digest=own(r,'sub_preview_content_id');
+    if(!present&&!digest)return;
+    const s=r.research_regime_sub;
+    const fail=()=>{throw Error('서브 레짐 진단 오류');};
+    if(!present||!digest||!hash(r.sub_preview_content_id)||!s||typeof s!=='object'||Array.isArray(s)||s.rule!=='ma_default_er5_20_vol20_sub_v1'||s.default_regime!==r.research_regime_candidate)fail();
+    const numbers=['er','er_median','annualized_volatility','volatility_median','standardized_trend','regression_slope','range_overlap'];
+    const other=['er_strength','volatility_strength','sub_method','sub_regime','range_regime','standardized_regime','slope_regime'];
+    const raw=own(s,'er5')||own(s,'er20');
+    if(raw&&(!own(s,'er5')||!own(s,'er20')))fail();
+    if(s.status==='unavailable'){
+      if(s.input_sha256!==null||s.persistence_grade!=='unknown'||[...numbers,...other,...(raw?['er5','er20']:[])].some(k=>s[k]!==null))fail();
+      return;
+    }
+    const unit=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1+1e-12;
+    const finite=v=>typeof v==='number'&&Number.isFinite(v);
+    const state=v=>['bullish','sideways','bearish'].includes(v);
+    if(s.status!=='unapproved_candidate'||r.research_regime_status!=='unapproved_candidate'||!hash(s.input_sha256)||!state(s.default_regime)||
+      ![s.er,s.er_median,s.range_overlap].every(unit)||!numbers.every(k=>finite(s[k]))||s.annualized_volatility<=0||s.volatility_median<0||
+      !['high','low'].includes(s.er_strength)||!['high','low'].includes(s.volatility_strength)||
+      ![s.sub_regime,s.range_regime,s.standardized_regime,s.slope_regime].every(state))fail();
+    if(raw&&(!unit(s.er5)||!unit(s.er20)||Math.abs(s.er-(.6*s.er5+.4*s.er20))>1e-10))fail();
+    const method=s.er_strength==='low'?'range_shift':s.volatility_strength==='high'?'standardized':'slope';
+    const chosen={range_shift:s.range_regime,standardized:s.standardized_regime,slope:s.slope_regime}[method];
+    const expected=s.default_regime===s.sub_regime?'high':[s.default_regime,s.sub_regime].includes('sideways')?'medium':'low';
+    if(s.sub_method!==method||s.sub_regime!==chosen||s.persistence_grade!==expected)fail();
+  }
   function validatePreview(d) {
     if (!d || d.schema_version !== 'fia.market_preview.export.v1' || d.data_mode !== 'research' || d.research_only !== true || d.horizon !== 1 || !id(d.target_id) || !hash(d.prediction_run_id) || !instant(d.as_of) || !hash(d.csv_sha256) || !Array.isArray(d.rows) || d.row_count !== d.rows.length || !d.rows.length || d.rows.length > 50000) throw Error('지원하지 않는 연구용 산출물 또는 빈 데이터입니다.');
     let previous = -Infinity, keys = null; const seen=new Set();
     for (const r of d.rows) {
       if (!r || r.schema_version !== 'fia.market_output.v2' || r.data_mode !== 'research' || r.target_id !== d.target_id || r.horizon !== 1 || r.prediction_run_id !== d.prediction_run_id || !instant(r.decision_at) || time(r.decision_at) <= previous || time(r.decision_at) > time(d.as_of) || ![-1,1,null].includes(r.direction) || !prob(r.effective_probability) || !prob(r.relative_percentile) || !own(grade,r.absolute_grade) || !own(source,r.probability_source) || !validRegime(r.regime) || !validRegime(r.research_regime_candidate) || !own(risk,r.risk) || !own(grade,r.regime_predictability) || !['evaluated','unavailable','not_requested','no_matching_cutoff'].includes(r.regime_status) || (r.regime_status === 'evaluated') !== (r.regime !== null) || !['unavailable','unapproved_candidate'].includes(r.research_regime_status) || (r.research_regime_status === 'unapproved_candidate') !== (r.research_regime_candidate !== null) || ![true,false,null].includes(r.regime_forced_low) || ![true,false,null].includes(r.regime_review) || ![true,false,null].includes(r.regime_transition_pending) || ![true,false,null].includes(r.regime_transition_evidence_confirmed) || !hash(r.record_id) || !hash(r.combined_content_id) || !hash(r.preview_content_id)) throw Error('레코드 형식 또는 시간 순서가 잘못되었습니다.');
       if(seen.has(r.record_id))throw Error('중복 예측 기록');
-      seen.add(r.record_id);validatePrediction(r);
+      seen.add(r.record_id);validatePrediction(r);validateSub(r);
       previous = time(r.decision_at);
       const weights = Object.keys(r).filter(k => k.startsWith('weight:')).sort();
       if (!weights.length || weights.some(k=>!id(k.slice(7))) || weights.some(k => typeof r[k] !== 'number' || !Number.isFinite(r[k]) || r[k]<0 || r[k]>1+1e-9) || (keys && JSON.stringify(keys)!==JSON.stringify(weights))) throw Error('팩터 가중치 형식 오류');
@@ -61,5 +93,5 @@
     }
     return d;
   }
-  return {time,instant,validatePrediction,validatePreview,id};
+  return {time,instant,validatePrediction,validatePreview,relativeBand,validateSub,id};
 });

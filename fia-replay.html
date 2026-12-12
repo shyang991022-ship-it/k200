@@ -18,7 +18,9 @@ a{color:#184e93}.fill{background:#275d9d}
 <section class="panel"><h2>FIA 산출물 불러오기</h2><p class="notice">연구 전용 · 정식 운용 미승인 · 주문 미지원</p><label for="file">FIA 통합 연구 패키지 또는 Market Preview JSON 파일</label><p><input id="file" type="file" accept=".json,application/json"></p><small>파일은 브라우저 메모리에서만 처리합니다. 통합 패키지 해시 검증은 HTTPS 환경에서 수행하며, 출처 인증은 별개입니다.</small><p id="status" role="status" aria-live="polite">연구 파일 선택 대기</p></section>
 <div id="dashboard" hidden>
 <section class="panel"><h2>판단 시점 선택</h2><div class="controls"><button id="prev" type="button" aria-label="이전 판단">이전</button><select id="date" aria-label="판단 시점"></select><button id="next" type="button" aria-label="다음 판단">다음</button></div><p><input type="range" id="slider" min="0" value="0" aria-label="과거 판단 이동"></p><small id="position"></small><p class="muted" id="scope"></p></section>
-<section class="panel"><h2>시장 개요</h2><div class="grid">
+<section class="panel"><h2>시장 레짐 · 보조 진단</h2><div class="grid">
+<div class="metric"><small>기본 레짐 (연구용)</small><b id="sub-base">—</b></div><div class="metric"><small>보조 레짐</small><b id="sub-candidate">—</b></div><div class="metric"><small>레짐 지속성 등급</small><b id="sub-persistence">—</b></div><div class="metric"><small>변동성 강도</small><b id="sub-vol">—</b></div><div class="metric"><small>통합 ER</small><b id="sub-er">—</b></div><div class="metric"><small>5일 ER</small><b id="sub-er5">—</b></div><div class="metric"><small>20일 ER</small><b id="sub-er20">—</b></div><div class="metric"><small>연율화 실현 변동성</small><b id="sub-rv">—</b></div><div class="metric"><small>변동성 기준 중앙값</small><b id="sub-rv-ref">—</b></div>
+</div><p id="sub-status" class="note">서브 레짐 미전송</p><p class="note">지속성 등급은 판정 일치도이며 교정된 확률이 아닙니다. 연구용 기본·보조 레짐은 정식 레짐과 별개입니다.</p></section><section class="panel"><h2>시장 개요</h2><div class="grid">
 <div class="metric"><span>연구용 MA 레짐</span><b id="candidate"></b><p class="muted" id="candidateStatus"></p></div>
 <div class="metric"><span>다음 1거래일 방향</span><b id="direction"></b></div>
 <div class="metric"><span>방향 적중 확률 추정치</span><b id="probability"></b><p class="muted" id="source"></p></div>

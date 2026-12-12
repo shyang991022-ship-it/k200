@@ -17,6 +17,22 @@ assert.equal(C.time(t0),C.time('2026-01-01T09:00:00.000001+09:00'));
 for(const mut of [q=>q.rows[0].context='bad',q=>q.rows[0].absolute_grade='high',q=>q.rows[0].probability_source='augmented',q=>q.rows[0].direction=null,q=>q.rows[0].relative_percentile=.5,q=>q.rows[1].record_id=h,q=>q.rows[0].regime_asof=t1,q=>q.rows[0].research_regime_score=.2,q=>q.rows[1].decision_at=t0]){
   const q=JSON.parse(JSON.stringify(d));mut(q);assert.throws(()=>C.validatePreview(q));
 }
+
+// Optional research sub envelope, legacy compatibility and percentile boundaries.
+assert.equal(C.relativeBand(null),'unknown');
+for(const [q,g] of [[0,'very_low'],[.4,'low'],[.6,'medium'],[.8,'high'],[.9,'very_high'],[1,'very_high']])assert.equal(C.relativeBand(q),g);
+const sub={rule:'ma_default_er5_20_vol20_sub_v1',status:'unapproved_candidate',input_sha256:h,
+ default_regime:'bullish',er:.28,er5:.2,er20:.4,er_median:.3,er_strength:'low',
+ annualized_volatility:.3,volatility_median:.2,volatility_strength:'high',sub_method:'range_shift',
+ sub_regime:'sideways',persistence_grade:'medium',standardized_trend:.7,regression_slope:.5,
+ range_overlap:.8,range_regime:'sideways',standardized_regime:'sideways',slope_regime:'sideways'};
+const extended={...row,research_regime_candidate:'bullish',research_regime_score:1,research_regime_anchor:'2025-12-31T00:00:00Z',research_regime_input_sha256:h,research_regime_status:'unapproved_candidate',research_regime_sub:sub,sub_preview_content_id:h};
+C.validateSub(extended);
+assert.equal(C.validatePreview({...d,rows:[extended,d.rows[1]]}).rows[0],extended);
+for(const mut of [v=>delete v.sub_preview_content_id,v=>v.research_regime_sub.persistence_grade='high',v=>v.research_regime_sub.er5=.8,v=>v.research_regime_sub.sub_method='slope',v=>v.research_regime_sub.default_regime='bearish']){
+  const q=JSON.parse(JSON.stringify(extended));mut(q);assert.throws(()=>C.validateSub(q));
+}
+
 const p={...scope,schema_version:'fia.performance.export.v1',prediction_count:2,row_count:1,rows:[{record_id:h,decision_at:t0,context:'regular',end_at:t1,available_at:t3,realized_direction:1,hit:1}]};
 assert.equal(P.validate(p,d),p);
 assert.equal(P.summarize(d,p,t2).total.scored,0);
