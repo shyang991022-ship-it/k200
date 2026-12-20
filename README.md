@@ -27,3 +27,18 @@ pre-market forecast or a strategy recommendation. Requires FIA's optional
 sub-regime research package export for new fields.
 
 Public historical beta: the market page automatically loads the allowlisted same-origin `fia-public-latest.json` on open and every five minutes while visible. No token or private research package is involved. A missing or invalid snapshot is labelled; the last valid in-session snapshot is retained. This does not enable live forecast issuance. Configure FIA's opt-in public projection and static delivery separately; no real snapshot is committed. Run `node tests/public-beta.test.cjs`.
+
+### FIA-S sector research
+Open **섹터 분석** from the market screen or `fia-sector.html`. Import the
+user-only `fia.sector.user.transport.v1` JSON exported by FIA
+(`write_user_transport`; 32 MiB cap, choose a shorter date range if needed).
+Select decision session and observation horizon, sort RS/foreign/institution/
+breadth/change, and select a sector to inspect all five change lags. Amounts
+are displayed in abbreviated won units with exact original monetary strings
+in the detail panel. Classification IDs are shown as supplied. Missing values
+are not zero-filled. Optional original FIA market package import verifies
+its SHA-256 binding; it does not assert source authenticity. No network,
+token, persistent storage or actual KRX data is included in the sector view.
+KOSPI regime is displayed as contextual research only, not a KOSDAQ sector
+regime. Run `node tests/sector-workspace.test.cjs` for synthetic contract and
+DOM interaction checks.
