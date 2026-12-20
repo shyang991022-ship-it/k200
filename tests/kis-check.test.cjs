@@ -35,5 +35,8 @@ test('manual KIS check with no automatic fetch or key disclosure',async()=>{
   await fields.kisCheck.onclick();
   assert.match(fields.kisResult.textContent,/인증 요청 실패/);
   assert.ok(!fields.kisResult.textContent.includes('untrusted text'));
+  ctx.fetch=async()=>Response.json({error:'auth',reason:'broker',http:403,code:'EGW00133',msg:'hidden'},{status:502});
+  await fields.kisCheck.onclick();
+  assert.equal(fields.kisResult.textContent,'한투 인증 거절 · HTTP 403 · EGW00133');
   clear(); assert.equal(fields.kisToken.value,'');
 });
