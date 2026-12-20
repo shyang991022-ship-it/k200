@@ -34,6 +34,17 @@
       const res=await fetch(host+'/api/v1/dashboard',{headers:{Authorization:'Bearer '+token.value},
         credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
       const data=await res.json();
+      if(!res.ok && data?.error==='auth'){
+        const reasons={
+          broker:'한투 인증 거절',http:'인증 서버 HTTP 오류',format:'인증 응답 형식 오류',
+          timeout:'인증 요청 시간 초과',network:'인증 서버 통신 실패'
+        };
+        const code=typeof data.code==='string' && /^EGW[0-9]{5}$/.test(data.code)?data.code:'';
+        const http=Number.isInteger(data.http) && data.http>=100 && data.http<=599?'HTTP '+data.http:'';
+        const label=typeof data.reason==='string' && Object.hasOwn(reasons,data.reason)?reasons[data.reason]:messages.auth;
+        status.textContent=[label,http,code].filter(Boolean).join(' · ');
+        return;
+      }
       if(!res.ok){status.textContent=Object.hasOwn(messages,data.error)?messages[data.error]:'중계 오류 HTTP '+res.status;return;}
       const q=data.quotes?.kospi;
       if(data.dataMode!=='kis-snapshot'||q?.source!=='KIS'||!Number.isFinite(q.value)||q.value<=0||
