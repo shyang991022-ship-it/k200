@@ -189,10 +189,10 @@ body{font-size:14px;line-height:1.5}
 <h3>절대 신뢰도별 성과</h3><div class="factor-table-wrap"><table class="factor-history-table"><thead><tr><th>신뢰도</th><th>성숙</th><th>평가</th><th>적중 / 오답</th><th>적중률</th><th>방향 제공률</th></tr></thead><tbody id="fia-performanceGradeRows"></tbody></table></div>
 <h3>확률 출처별 성과</h3><div class="factor-table-wrap"><table class="factor-history-table"><thead><tr><th>출처</th><th>확률 표본</th><th>평균 확률</th><th>실제 적중률</th><th>Brier</th></tr></thead><tbody id="fia-performanceSourceRows"></tbody></table></div><small>평가 시점까지 결과가 확인된 표본 기준. 유보는 적중률 분모에서 제외. Brier: 적중 여부와 확률 간 평균제곱오차(낮을수록 양호). 소표본 해석에 유의. 표본 외 성과는 독립 인증하지 않습니다.</small></div></section><section class="panel"><h2>Data Integrity · 데이터 정합성</h2><p id="fia-integrityMode" role="status" class="muted">개별 파일 모드 · 해시 미검증</p><div id="fia-integrityPackage" hidden><div class="grid"><div class="metric"><span>패키지 SHA-256</span><b id="fia-integrityHashes"></b></div><div class="metric"><span>실행 범위·레코드 연결</span><b>검사 통과</b></div></div><p id="fia-integritySource" class="ids"></p><p id="fia-integrityScope" class="muted"></p><div class="factor-table-wrap"><table class="factor-history-table"><thead><tr><th>산출 현황</th><th>건수</th></tr></thead><tbody id="fia-integrityRows"></tbody></table></div></div><small>통합 패키지 6개 구성요소 SHA-256 및 CSV 교차 해시 검증. 서명·출처 인증, 원시 데이터 결측률·거래일 완전성·실시간 수집 여부 검증은 제외. 개별 파일은 형식만 검증.</small></section><details class="panel"><summary>연구 산출물 식별자 및 출처</summary><p class="ids" id="fia-ids"></p></details></div></div></div>
 <section id="settings" class="config" data-pro-view hidden><h2>연결 설정</h2><small>데모는 가상 데이터입니다. 실데이터 조회에는 KIS 및 외부 시장 데이터용 <strong>읽기 전용 HTTPS 중계 API</strong>가 필요합니다. 증권사 API 키는 GitHub Pages에 저장하지 않습니다.</small>
-<label class="field-label" for="gateway">중계 API 기본 주소</label><input id="gateway" class="field" placeholder="https://your-gateway.example.com" inputmode="url" autocomplete="off" spellcheck="false">
+<label class="field-label" for="gateway">중계 API 기본 주소</label><input id="gateway" class="field" value="https://fia-kis.shyang10.workers.dev" placeholder="https://your-gateway.example.com" inputmode="url" autocomplete="off" spellcheck="false">
 <fieldset style="margin:16px 0;padding:14px;border:1px solid #cad4e0;border-radius:12px;min-width:0">
 <legend>한투 연결 확인</legend>
-<small>위에 내 Worker 주소를 입력하세요. 한투 앱키와 앱시크릿은 Cloudflare에만 등록하세요.</small>
+<small>기본 Worker 주소가 입력되어 있습니다. 필요하면 변경하세요. 한투 앱키와 앱시크릿은 Cloudflare에만 등록하세요.</small>
 <label class="field-label" for="kisToken">조회 전용 K200_TOKEN</label>
 <input id="kisToken" class="field" type="password" autocomplete="off" spellcheck="false" placeholder="소문자 16진수 64자">
 <div class="action-row"><button class="btn" id="kisCheck" type="button">코스피 한 번 조회</button><button class="btn secondary" type="button" id="kisGenerate">토큰 생성·복사</button></div>
@@ -200,7 +200,7 @@ body{font-size:14px;line-height:1.5}
 </fieldset>
 <label class="field-label" for="accessToken">대시보드 접근 토큰 (선택)</label><input id="accessToken" class="field" type="password" placeholder="중계 서비스가 요구하는 토큰" autocomplete="off" spellcheck="false">
 <div class="action-row"><button class="btn" id="connect" type="button">실데이터 연결</button><button class="btn secondary" id="demo" type="button">데모로 보기</button><button class="btn secondary" id="empty" type="button">미연결 화면</button></div>
-<p class="section-caption" id="connectMessage">중계 주소·토큰은 세션 종료 시 초기화. KOSPI200 일봉 미연결 시 상관계수 미산출.</p>
+<p class="section-caption" id="connectMessage">중계 주소는 기본값으로 초기화되며 토큰은 저장하지 않습니다. KOSPI200 일봉 미연결 시 상관계수 미산출.</p>
 <div class="action-row"><button class="btn secondary" id="downloadTemplate" type="button">일별 시계열 CSV 양식 받기</button></div>
 </section>
 <footer class="research-footer">
